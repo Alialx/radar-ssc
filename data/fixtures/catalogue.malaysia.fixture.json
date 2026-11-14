@@ -1,0 +1,106 @@
+{
+  "_note": "Illustrative — not real data. UI fixture until Milestone 2 produces data/catalogue.json. Region names and adjacency are real; readiness, grid-cell counts, coverage and every series value are synthetic placeholders.",
+  "dataVersion": "fixture-malaysia-1",
+  "isFixture": true,
+  "products": [
+    {
+      "id": "imerg-monthly",
+      "provider": "NASA GES DISC",
+      "name": "GPM IMERG Final Run, monthly (illustrative entry: version, units and coverage not yet verified)",
+      "collection": "GPM_3IMERGM",
+      "version": "unverified",
+      "sourceUrl": "https://disc.gsfc.nasa.gov/datasets/GPM_3IMERGM_07/summary",
+      "accessedAt": "2026-11-14",
+      "measurementType": "satellite_estimate",
+      "spatialResolution": "0.1°",
+      "cadence": "monthly",
+      "sourceUnits": "mm/hr (to be verified from the file)",
+      "displayUnits": "mm/month",
+      "unitConversion": "mean rate × hours in the month",
+      "recordStart": "2001-01",
+      "recordEnd": "2024-12",
+      "caveats": [
+        "Illustrative fixture: every value shown is synthetic, not a NASA measurement.",
+        "Satellite estimates have lower skill in coastal zones and complex terrain.",
+        "Changes in the satellite constellation can affect multi-year comparisons."
+      ],
+      "citationId": "imerg-monthly"
+    }
+  ],
+  "variables": [
+    {
+      "id": "precipitation",
+      "label": "Rainfall",
+      "shortLabel": "Rainfall",
+      "taglineWord": "rainfall",
+      "description": "Monthly precipitation totals estimated from satellites.",
+      "productId": "imerg-monthly",
+      "suggestedQuestion": "Has monthly rainfall changed over the available record?"
+    },
+    {
+      "id": "haze",
+      "label": "Haze",
+      "taglineWord": "haze",
+      "description": "Airborne particles (aerosols) that reduce visibility, from satellite retrievals.",
+      "reason": "Planned. A NASA aerosol product has not been chosen or verified yet."
+    },
+    {
+      "id": "soil-moisture",
+      "label": "Soil moisture",
+      "shortLabel": "Moisture",
+      "taglineWord": "moisture",
+      "description": "Water held in the top layer of soil, from a land-surface model.",
+      "reason": "Planned (GLDAS-2.1 Noah monthly). Not yet processed or verified."
+    },
+    {
+      "id": "air-temperature",
+      "label": "Air temperature",
+      "shortLabel": "Temperature",
+      "taglineWord": "temperature",
+      "description": "Near-surface air temperature from a reanalysis.",
+      "reason": "Planned (MERRA-2 monthly). Not yet processed or verified; coarse grid for small states."
+    }
+  ],
+  "countries": [
+    { "id": "malaysia", "name": "Malaysia", "readiness": "ready" }
+  ],
+  "regions": [
+    { "id": "johor", "name": "Johor", "countryId": "malaysia", "subtitle": "Southern Peninsular", "geometryRef": "malaysia-adm1#johor", "neighbors": ["pahang", "negeri-sembilan", "melaka"] },
+    { "id": "kedah", "name": "Kedah", "countryId": "malaysia", "subtitle": "Northern Peninsular", "geometryRef": "malaysia-adm1#kedah", "neighbors": ["perlis", "penang", "perak"] },
+    { "id": "kelantan", "name": "Kelantan", "countryId": "malaysia", "subtitle": "East coast", "geometryRef": "malaysia-adm1#kelantan", "neighbors": ["perak", "pahang", "terengganu"] },
+    { "id": "kuala-lumpur", "name": "Kuala Lumpur", "countryId": "malaysia", "subtitle": "Federal territory", "geometryRef": "malaysia-adm1#kuala-lumpur", "neighbors": ["selangor"] },
+    { "id": "labuan", "name": "Labuan", "countryId": "malaysia", "subtitle": "Federal territory", "geometryRef": "malaysia-adm1#labuan", "neighbors": ["sabah"] },
+    { "id": "melaka", "name": "Melaka", "countryId": "malaysia", "subtitle": "West coast", "geometryRef": "malaysia-adm1#melaka", "neighbors": ["negeri-sembilan", "johor"] },
+    { "id": "negeri-sembilan", "name": "Negeri Sembilan", "countryId": "malaysia", "subtitle": "West coast", "geometryRef": "malaysia-adm1#negeri-sembilan", "neighbors": ["selangor", "pahang", "johor", "melaka"] },
+    { "id": "pahang", "name": "Pahang", "countryId": "malaysia", "subtitle": "East coast", "geometryRef": "malaysia-adm1#pahang", "neighbors": ["terengganu", "selangor", "kelantan", "perak", "negeri-sembilan", "johor"] },
+    { "id": "penang", "name": "Penang", "countryId": "malaysia", "subtitle": "Northern Peninsular", "geometryRef": "malaysia-adm1#penang", "neighbors": ["kedah", "perak"] },
+    { "id": "perak", "name": "Perak", "countryId": "malaysia", "subtitle": "West coast", "geometryRef": "malaysia-adm1#perak", "neighbors": ["kedah", "penang", "kelantan", "pahang", "selangor"] },
+    { "id": "perlis", "name": "Perlis", "countryId": "malaysia", "subtitle": "Northern Peninsular", "geometryRef": "malaysia-adm1#perlis", "neighbors": ["kedah"] },
+    { "id": "putrajaya", "name": "Putrajaya", "countryId": "malaysia", "subtitle": "Federal territory", "geometryRef": "malaysia-adm1#putrajaya", "neighbors": ["selangor"] },
+    { "id": "sabah", "name": "Sabah", "countryId": "malaysia", "subtitle": "Borneo", "geometryRef": "malaysia-adm1#sabah", "neighbors": ["sarawak", "labuan"] },
+    { "id": "sarawak", "name": "Sarawak", "countryId": "malaysia", "subtitle": "Borneo", "geometryRef": "malaysia-adm1#sarawak", "neighbors": ["sabah"] },
+    { "id": "selangor", "name": "Selangor", "countryId": "malaysia", "subtitle": "West coast", "geometryRef": "malaysia-adm1#selangor", "neighbors": ["pahang", "perak", "negeri-sembilan", "kuala-lumpur", "putrajaya"] },
+    { "id": "terengganu", "name": "Terengganu", "countryId": "malaysia", "subtitle": "East coast", "geometryRef": "malaysia-adm1#terengganu", "neighbors": ["pahang", "kelantan"] }
+  ],
+  "readiness": [
+    {
+      "regionId": "pahang", "variableId": "precipitation", "productId": "imerg-monthly", "readiness": "ready",
+      "gridCellCount": 300, "validMonthFraction": 0.99, "validPeriod": { "start": "2001-01", "end": "2024-12" },
+      "seriesPath": "fixture://precipitation/pahang"
+    },
+    {
+      "regionId": "terengganu", "variableId": "precipitation", "productId": "imerg-monthly", "readiness": "ready",
+      "gridCellCount": 110, "validMonthFraction": 0.99, "validPeriod": { "start": "2001-01", "end": "2024-12" },
+      "seriesPath": "fixture://precipitation/terengganu"
+    },
+    {
+      "regionId": "selangor", "variableId": "precipitation", "productId": "imerg-monthly", "readiness": "ready",
+      "gridCellCount": 70, "validMonthFraction": 0.98, "validPeriod": { "start": "2001-01", "end": "2024-12" },
+      "seriesPath": "fixture://precipitation/selangor"
+    }
+  ],
+  "citations": [
+    { "id": "imerg-monthly", "label": "NASA GPM IMERG Final Run monthly (GPM_3IMERGM), NASA GES DISC — entry pending verification", "url": "https://disc.gsfc.nasa.gov/datasets/GPM_3IMERGM_07/summary" },
+    { "id": "geoboundaries-mys-adm1", "label": "geoBoundaries gbOpen MYS ADM1, data © OpenStreetMap contributors (ODbL 1.0)", "url": "https://www.geoboundaries.org/api/current/gbOpen/MYS/ADM1/" }
+  ]
+}

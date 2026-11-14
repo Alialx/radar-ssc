@@ -75,6 +75,8 @@ export const VariableSchema = z
     label: z.string().min(1),
     /** Word used in "Discover [variable] trends in [place]". */
     taglineWord: z.string().min(1),
+    /** Short chip label on the landing page, e.g. "Moisture". Defaults to `label`. */
+    shortLabel: z.string().optional(),
     /** Short description shown on the variable card. */
     description: z.string().optional(),
     /** Absent while no product has been processed and verified for this variable. */

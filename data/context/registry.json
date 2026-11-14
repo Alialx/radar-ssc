@@ -1,0 +1,45 @@
+{
+  "_note": "Approved Malaysian context datasets (metadata only — no values are ingested yet). Metadata read from the data.gov.my catalogue pages on the date in metadataCheckedAt. Context only: never NASA data, never evidence of a cause.",
+  "datasets": [
+    {
+      "id": "fish-landings",
+      "catalogueId": "fish_landings",
+      "title": "Monthly landings of marine fish by state",
+      "agency": "Department of Fisheries Malaysia",
+      "pageUrl": "https://data.gov.my/data-catalogue/fish_landings",
+      "licence": "CC BY 4.0",
+      "cadence": "monthly",
+      "geography": "state",
+      "coverage": { "start": 2005, "end": 2025 },
+      "regions": ["perlis", "kedah", "penang", "perak", "selangor", "negeri-sembilan", "melaka", "johor", "pahang", "terengganu", "kelantan", "sabah", "sarawak", "labuan"],
+      "relatedVariables": ["precipitation"],
+      "relation": "context",
+      "why": "Monsoon months shape fishing seasons on the coast, so landings can frame the seasonal rainfall pattern.",
+      "caveats": [
+        "Landings depend on fishing effort, fleet, regulation and fish stocks, not only on weather.",
+        "Records where fish are landed, not where they were caught."
+      ],
+      "metadataCheckedAt": "2026-11-14"
+    },
+    {
+      "id": "crops-state-paddy",
+      "catalogueId": "crops_state",
+      "title": "Crop area and production by state (paddy)",
+      "agency": "Ministry of Agriculture and Food Security, DOA, DOSM",
+      "pageUrl": "https://data.gov.my/data-catalogue/crops_state",
+      "licence": "CC BY 4.0",
+      "cadence": "annual",
+      "geography": "state",
+      "coverage": { "start": 2014, "end": 2024 },
+      "regions": ["johor", "kedah", "kelantan", "melaka", "negeri-sembilan", "pahang", "penang", "perak", "perlis", "sabah", "sarawak", "selangor", "terengganu"],
+      "relatedVariables": ["precipitation"],
+      "relation": "context",
+      "why": "Paddy planting and yield are sensitive to water supply, so production can frame a rainfall trend.",
+      "caveats": [
+        "Annual and short (about 11 years): display only, too short for a trend test.",
+        "Irrigation, prices and policy also drive production."
+      ],
+      "metadataCheckedAt": "2026-11-14"
+    }
+  ]
+}
