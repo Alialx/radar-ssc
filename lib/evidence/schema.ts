@@ -69,14 +69,23 @@ export const CatalogueProductSchema = ProductSchema.extend({
 });
 export type CatalogueProduct = z.infer<typeof CatalogueProductSchema>;
 
-export const VariableSchema = z.object({
-  id: Id,
-  label: z.string().min(1),
-  /** Word used in "Discover [variable] trends in [place]". */
-  taglineWord: z.string().min(1),
-  productId: Id,
-  suggestedQuestion: z.string().optional(),
-});
+export const VariableSchema = z
+  .object({
+    id: Id,
+    label: z.string().min(1),
+    /** Word used in "Discover [variable] trends in [place]". */
+    taglineWord: z.string().min(1),
+    /** Short description shown on the variable card. */
+    description: z.string().optional(),
+    /** Absent while no product has been processed and verified for this variable. */
+    productId: Id.optional(),
+    /** Why the variable is not available yet (required when there is no product). */
+    reason: z.string().optional(),
+    suggestedQuestion: z.string().optional(),
+  })
+  .refine((v) => v.productId !== undefined || Boolean(v.reason), {
+    message: "A variable without a product must explain why",
+  });
 export type Variable = z.infer<typeof VariableSchema>;
 
 export const CountrySchema = z.object({
@@ -144,7 +153,7 @@ export const CatalogueSchema = z
       if (!citations.has(p.citationId)) missing(["products", i, "citationId"], "citation", p.citationId);
     });
     catalogue.variables.forEach((v, i) => {
-      if (!products.has(v.productId)) missing(["variables", i, "productId"], "product", v.productId);
+      if (v.productId !== undefined && !products.has(v.productId)) missing(["variables", i, "productId"], "product", v.productId);
     });
     catalogue.regions.forEach((r, i) => {
       if (!countries.has(r.countryId)) missing(["regions", i, "countryId"], "country", r.countryId);
