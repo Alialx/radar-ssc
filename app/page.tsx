@@ -1,22 +1,16 @@
-import { ButtonLink } from "@/components/ui/Button";
+import { Inter_Tight } from "next/font/google";
+import { DiscoverHero } from "@/components/discover/DiscoverHero";
+import { discoverOptions } from "@/lib/discover/options";
 
-/** Screen 1 — Discover. The animated tagline words come from the catalogue in Milestone 3. */
+/** Landing headline face only; the rest of Radar uses DM Sans (CLAUDE.md section 5). */
+const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["800"] });
+
+/** Screen 1 — Discover. Headline words, chips and states come from the catalogue. */
 export default function DiscoverPage() {
+  const { variables, states } = discoverOptions();
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-center py-16 text-center sm:py-24">
-      <p className="text-sm font-medium uppercase tracking-widest text-muted">A clearer view of our changing planet</p>
-      <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-6xl">
-        Become a data detective with Radar
-      </h1>
-      <p className="mt-5 text-lg text-muted sm:text-xl">
-        Choose a place. Explore an Earth science signal. See what the evidence shows.
-      </p>
-      <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <ButtonLink href="/explore">Start exploring</ButtonLink>
-        <ButtonLink href="/methods" variant="secondary">
-          How Radar works
-        </ButtonLink>
-      </div>
+    <section className={`${interTight.variable} mx-auto flex min-h-[calc(100dvh-10rem)] max-w-6xl flex-col items-center justify-center py-12 sm:py-20`}>
+      <DiscoverHero variables={variables} states={states} />
     </section>
   );
 }

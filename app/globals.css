@@ -23,6 +23,12 @@
   --color-tint: #d7f2fa; /* map water, confidence band — never a full-screen fill */
   --color-warn: #ffb62e; /* limited coverage / warning marker — always with a label */
 
+  /* Landing headline variable colours (≥ 3:1 on white for large text; tested) */
+  --color-var-rain: #4164ff;
+  --color-var-haze: #6b7280;
+  --color-var-moisture: #0f8b8d;
+  --color-var-heat: #fa5c31; /* #fe6237 is 2.99:1, just under 3:1 */
+
   /* Type */
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; /* headings: DM Sans 700 */
@@ -32,6 +38,11 @@
   --radius-card: 1rem;
   --radius-control: 0.625rem;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03);
+}
+
+/* Inline so the var resolves where the class is used (the landing page sets --font-inter-tight on its section). */
+@theme inline {
+  --font-headline: var(--font-inter-tight), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; /* landing headline only */
 }
 
 @layer base {
