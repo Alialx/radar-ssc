@@ -3,6 +3,8 @@
  * drift from the data (CLAUDE.md screen 1). Server-side; the result is plain
  * data passed to the client hero.
  */
+import { variableColor } from "@/components/variable/variableColors";
+import { stateEmojiSrc } from "@/lib/catalogue/stateEmoji";
 import { catalogue, getRegion, isSelectable, readinessFor, variableStatus } from "@/lib/catalogue";
 
 export interface DiscoverVariable {
@@ -23,14 +25,6 @@ export interface DiscoverState {
   ready: boolean;
 }
 
-/** Literal class names so Tailwind generates them. */
-const COLOR_CLASS: Record<string, string> = {
-  precipitation: "text-var-rain",
-  haze: "text-var-haze",
-  "soil-moisture": "text-var-moisture",
-  "air-temperature": "text-var-heat",
-};
-
 /** Featured states and their Fluent Emoji (MIT, public/emoji/). */
 export const FEATURED_STATES: { id: string; emoji: string }[] = [
   { id: "sarawak", emoji: "parrot" }, // suggested region: first everywhere
@@ -50,18 +44,18 @@ export function discoverOptions(): { variables: DiscoverVariable[]; states: Disc
       id: v.id,
       word: v.taglineWord,
       chipLabel: v.shortLabel ?? v.label,
-      colorClass: COLOR_CLASS[v.id] ?? "text-ink",
+      colorClass: variableColor(v.id).textClass,
       ready,
       href: ready ? `/explore/${v.id}` : "/explore",
     };
   });
-  const states = FEATURED_STATES.map(({ id, emoji }) => {
+  const states = FEATURED_STATES.map(({ id }) => {
     const region = getRegion(id);
     if (!region) throw new Error(`Featured state "${id}" is not in the catalogue`);
     return {
       id,
       name: region.name,
-      emojiSrc: `/emoji/${emoji}.svg`,
+      emojiSrc: stateEmojiSrc(id),
       ready: catalogue.variables.some((v) => isSelectable(readinessFor(id, v.id).readiness)),
     };
   });

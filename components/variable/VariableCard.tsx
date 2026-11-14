@@ -1,85 +1,117 @@
-import Link from "next/link";
-import type { CatalogueProduct, Readiness, Variable } from "@/lib/evidence/schema";
+"use client";
+
+import { motion } from "motion/react";
+import type { Ref } from "react";
 import { ReadinessBadge } from "@/components/ui/ReadinessBadge";
-import { formatMonth } from "@/lib/explore/period";
+import type { VariableEntry } from "@/lib/explore/variableEntries";
+import { variableColor } from "./variableColors";
 import { VariableIcon } from "./variableIcons";
 
-const MEASUREMENT: Record<CatalogueProduct["measurementType"], string> = {
-  satellite_estimate: "Satellite estimate",
-  model: "Model output",
-  reanalysis: "Reanalysis",
-};
+export const CARD_HEIGHT = 240;
+/** How far a hovered card slides out of the folder (half its height). */
+export const LIFT = Math.round(CARD_HEIGHT * 0.5);
+const NUDGE = 6;
+/** Resting stagger inside the folder: small offsets and tilts, alternating. */
+const REST = [
+  { y: 10, rotate: -1.5 },
+  { y: 0, rotate: 1 },
+  { y: 12, rotate: -0.75 },
+  { y: 4, rotate: 1.5 },
+];
+const SPRING = { type: "spring", stiffness: 380, damping: 26, mass: 0.8 } as const;
+const COLOUR = { duration: 0.2, ease: "easeOut" } as const;
 
+export type CardPose = "rest" | "lifted" | "nudged";
 
+/**
+ * A variable card inside the folder. The front is minimal (icon, name, badge,
+ * one line); the line only shows once the card is lifted out. Hover and
+ * keyboard focus both lift it; Ready cards fill with their variable colour
+ * and white text, Coming soon cards with a light tint and black text.
+ */
 export function VariableCard({
-  variable,
-  product,
-  readiness,
-  reason,
-  readyRegions,
-  href,
+  entry,
+  index,
+  pose,
+  reduced,
+  panelId,
+  buttonRef,
+  onPose,
+  onFocusChange,
+  onSelect,
 }: {
-  variable: Variable;
-  product?: CatalogueProduct;
-  readiness: Readiness;
-  reason?: string;
-  readyRegions: number;
-  href: string;
+  entry: VariableEntry;
+  index: number;
+  pose: CardPose;
+  reduced: boolean;
+  panelId: string;
+  buttonRef: Ref<HTMLButtonElement>;
+  /** Pointer hover in or out. */
+  onPose: (lifted: boolean) => void;
+  /** Keyboard focus in or out (same state as hover). */
+  onFocusChange: (focused: boolean) => void;
+  onSelect: () => void;
 }) {
-  const selectable = readiness !== "coming_soon";
-  const body = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <span className={`flex size-11 items-center justify-center rounded-xl ${selectable ? "bg-tint text-selected" : "bg-wash text-subtle"}`}>
-          <VariableIcon id={variable.id} />
-        </span>
-        <ReadinessBadge readiness={readiness} />
-      </div>
-      <h2 className="mt-4 text-xl font-bold">{variable.label}</h2>
-      {variable.description && <p className="mt-1 text-sm text-muted">{variable.description}</p>}
+  const color = variableColor(entry.id);
+  const rest = REST[index % REST.length];
+  const lifted = pose === "lifted";
+  const solid = entry.selectable;
 
-      {product && selectable ? (
-        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4 text-sm">
-          <Detail term="Product" value={`${product.collection} · ${product.provider}`} wide />
-          <Detail term="Type" value={MEASUREMENT[product.measurementType]} />
-          <Detail term="Units" value={product.displayUnits} mono />
-          <Detail term="Cadence" value={product.cadence} />
-          <Detail term="Resolution" value={product.spatialResolution} mono />
-          <Detail term="Record" value={`${formatMonth(product.recordStart)} – ${formatMonth(product.recordEnd)}`} mono wide />
-          <Detail term="Regions available" value={String(readyRegions)} mono wide />
-        </dl>
-      ) : (
-        <p className="mt-5 border-t border-line pt-4 text-sm text-muted">{reason}</p>
-      )}
+  const motionTarget = reduced
+    ? { y: rest.y, rotate: rest.rotate }
+    : {
+        y: lifted ? -LIFT : rest.y + (pose === "nudged" ? NUDGE : 0),
+        rotate: lifted ? (index % 2 === 0 ? -2.5 : 2.5) : rest.rotate,
+      };
 
-      {selectable && (
-        <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-selected">
-          Choose a region <span aria-hidden="true">→</span>
-        </span>
-      )}
-    </>
-  );
-
-  const frame = "flex h-full flex-col rounded-[var(--radius-card)] border bg-surface p-6 shadow-[var(--shadow-card)]";
-  if (!selectable) {
-    return (
-      <div className={`${frame} border-line opacity-80`} aria-disabled="true">
-        {body}
-      </div>
-    );
-  }
   return (
-    <Link href={href} className={`${frame} border-line transition-colors hover:border-selected focus-visible:border-selected`}>
-      {body}
-    </Link>
-  );
-}
-
-function Detail({ term, value, mono, wide }: { term: string; value: string; mono?: boolean; wide?: boolean }) {
-  return (
-    <div className={wide ? "col-span-2" : undefined}>
-      <dt className="text-xs text-muted">{term}</dt>
-      <dd className={`mt-0.5 ${mono ? "font-mono text-[13px]" : ""}`}>{value}</dd>
-    </div>
+    <motion.button
+      ref={buttonRef}
+      type="button"
+      layoutId={reduced ? undefined : `variable-${entry.id}`}
+      aria-expanded={false}
+      aria-controls={panelId}
+      aria-describedby={`${entry.id}-card-desc`}
+      onHoverStart={() => onPose(true)}
+      onHoverEnd={() => onPose(false)}
+      onFocus={() => onFocusChange(true)}
+      onBlur={() => onFocusChange(false)}
+      onClick={onSelect}
+      initial={false}
+      animate={{
+        ...motionTarget,
+        backgroundColor: lifted ? (solid ? color.fill : color.tint) : "#FFFFFF",
+        color: lifted && solid ? "#FFFFFF" : "#000000",
+      }}
+      transition={{ y: SPRING, rotate: SPRING, backgroundColor: COLOUR, color: COLOUR }}
+      style={{ height: CARD_HEIGHT, borderRadius: 16, zIndex: lifted ? 10 : 1 }}
+      className="relative flex w-full flex-col items-center border border-line px-3 pt-4 text-center outline-offset-4"
+    >
+      {/* Shadow on its own layer so only opacity animates. */}
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[16px] shadow-[0_18px_40px_-12px_rgb(16_24_40/0.35)]"
+        initial={false}
+        animate={{ opacity: lifted ? 1 : 0 }}
+        transition={COLOUR}
+      />
+      <span className="relative flex items-center justify-center gap-2">
+        <span
+          className={`flex size-9 items-center justify-center rounded-xl transition-colors ${
+            lifted && solid ? "bg-white/15" : lifted ? "bg-white/70" : "bg-wash"
+          } ${lifted ? "" : color.textClass}`}
+        >
+          <VariableIcon id={entry.id} className="size-5" />
+        </span>
+        <ReadinessBadge readiness={entry.readiness} />
+      </span>
+      <span className="relative mt-2 text-base font-bold leading-tight">{entry.label}</span>
+      <span
+        id={`${entry.id}-card-desc`}
+        className={`relative mt-2 text-xs leading-snug transition-opacity ${lifted ? "opacity-95" : "text-muted opacity-0"}`}
+      >
+        {entry.description}
+      </span>
+    </motion.button>
   );
 }

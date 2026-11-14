@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { advance, aimFor, initialCycle, isRestStop, REST_EVERY, type CycleState } from "@/lib/discover/cycle";
+import { VARIABLE_COLORS } from "@/components/variable/variableColors";
 import { discoverOptions, FEATURED_STATES } from "@/lib/discover/options";
 
 const counts = { variables: 4, states: 8 };
@@ -84,5 +85,29 @@ describe("headline colours", () => {
     const hex = new RegExp(String.raw`--color-var-${name}:\s*(#[0-9a-fA-F]{6})`).exec(css)?.[1];
     expect(hex, `token --color-var-${name}`).toBeDefined();
     expect(1.05 / (luminance(hex!) + 0.05)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("variable card colours", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it.each(Object.entries(VARIABLE_COLORS))("%s: white on fill and black on tint/wash meet 4.5:1", (_, color) => {
+    expect(contrast(color.fill, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.tint, "#000000")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color.wash, "#000000")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("covers every catalogue variable, so the landing and the folder share one source", () => {
+    for (const v of discoverOptions().variables) expect(VARIABLE_COLORS[v.id], v.id).toBeDefined();
   });
 });
