@@ -18,7 +18,7 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 3. **The product works without AI.** If the AI call fails, times out or returns invalid output, show the deterministic fallback (section 9).
 4. **No causal claims from correlation.** A non-significant result is not proof of no change. Always disclose method, seasonality handling, autocorrelation handling, missing data, spatial scale and period.
 5. **Map and chart are primary.** No chat-first screens. Keep map and region list synchronized, with an accessible list alternative.
-6. **Guest-first.** A judge must complete a full investigation with no sign-in. No database or auth in the MVP.
+6. **Guest-first.** A judge must complete a full investigation with no sign-in. Accounts are optional (added 2026-11-14 by request): Supabase, Google or email + password, used only to save and share investigations. Nothing may require signing in, and the app must work with the Supabase env vars unset.
 7. **Secrets stay server-side.** Never expose API keys in client code.
 8. **Incremental, tested work.** Run lint, typecheck, unit tests and a production build after meaningful changes. Do not claim a feature is complete until it works end to end.
 9. **Stop for review** at each milestone in section 12, and before any large refactor or new dependency.
@@ -48,7 +48,7 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 **Stretch (only after MVP is complete and deployed)**
 - More variables: GLDAS soil moisture, MERRA-2 temperature (each must pass section 6 checks).
 - Shareable investigation links (state encoded in the URL, no accounts).
-- Accounts and saved investigations.
+- Accounts and saved investigations. (Built early by request; see Screen 8 and `docs/accounts.md`.)
 
 **Out of scope**
 - Arbitrary user-drawn polygons, global hotspot mining, forecasting or projections, multi-agent orchestration, full GIS tools, unrestricted news or research crawling, a free-text AI question box, mandatory accounts.
@@ -58,28 +58,43 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 
 ## 4. User journey and screens
 
-**Journey:** Landing → region (map or list) → variable + readiness → period → analysis → chart, stats, citations → AI reading → next-action chips → compare a region. Direct analysis never requires a curated story or sign-in.
+**Journey (revised 2026-11-14, supersedes the PDF order):** Landing → **variable** (`/explore`) → **region** on a Malaysia map or list (`/explore/[variableId]`) → **period pop-up** over the region page, with coverage check and local context → **analysis** (`/explore/[variableId]/[regionId]?from=YYYY-MM&to=YYYY-MM`) → chart, stats, citations → AI reading → next-action chips → compare a region. Opening an analysis URL without a valid period shows the pop-up first. The URL is the shareable link (no accounts). Direct analysis never requires a curated story or sign-in.
 
-**Screen 1 — Discover.** Editorial hero: "Discover [variable] trends in [place]" with the bracketed words animating between options. **The animated words come from the catalogue.** Options that are not Ready show a small "Coming soon" tag. Primary CTA: **Explore a region** (black). Secondary: **Start with a variable**. Footer line: "NASA data · visible citations · explore as guest".
+**Screen 1 — Discover (built 2026-11-14, `components/discover/`).** Two-line headline "Discover [variable] / trends in [emoji state]". The variable word and the state alternate on ~1.4 s beats (~2.8 s per full cycle). Below it:
+- variable chips (Rainfall, Haze, Moisture, Temperature) and a dot-separated state row (8 featured states with Fluent Emoji) plus a "next state" button;
+- a black **Explore a region** CTA, which goes to `/explore/<variable>` when the active variable is Ready, else `/explore`;
+- an "Explore as guest · no sign-in needed" link.
 
-**Screen 2 — Region selection.** Left: Global / Malaysia tabs, search, country cards with readiness badges, region list. Right: geographic context map. Map and list stay synchronized. Selecting does not run analysis. **Region names and boundaries are static files; readiness labels always come from the verified catalogue.** Unsupported areas explain why.
+A decorative "Radar agent" cursor glides to whatever is about to change.
 
-**Screen 3 — Variable and readiness.** Variable cards; only Ready or Limited variables are selectable. Selected card shows exact product and version, units, cadence, spatial resolution, record dates, measurement type (satellite estimate / model / reanalysis) and caveats. Optional neutral suggested question, e.g. "Has monthly rainfall changed over the available record?"
+Rules:
+- **The words come from the catalogue** (`taglineWord`, `shortLabel`), and options that are not Ready show "Soon".
+- Clicking a chip or state pins it and pauses cycling for 8 s; cycling also stops while the tab is hidden.
+- Reduced motion: a static "Discover rainfall trends in 🌿 Pahang" with the cursor at rest.
+- Screen readers hear one static sentence.
+- The cursor is hidden below 640 px.
 
-**Screen 4 — Period and settings.** Date range constrained to actual coverage. Aggregation: monthly. Coverage check (valid months, missing months, excluded data) computed from real data. Method shown. If the period is too short, explain and suggest a valid one.
+**Screen 2 — Region selection (step 2, after the variable).** Left: All Malaysia / Peninsular / Borneo tabs, search, region list with readiness badges for the chosen variable. Right: Leaflet map of the 16 states and federal territories (cities are labels for orientation only; they are too small for a trend). Choosing a region opens the period pop-up. Map and list stay synchronized. Selecting does not run analysis. **Region names and boundaries are static files; readiness labels always come from the verified catalogue.** Unsupported areas explain why.
 
-**Screen 5 — Trend explorer.** Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
+**Screen 3 — Variable and readiness (now step 1, `/explore`).** Variable cards; only Ready or Limited variables are selectable. Selected card shows exact product and version, units, cadence, spatial resolution, record dates, measurement type (satellite estimate / model / reanalysis) and caveats. Optional neutral suggested question, e.g. "Has monthly rainfall changed over the available record?"
+
+**Screen 4 — Period pop-up (step 3).** A dialog, not a page. Quick choices (full record and trailing windows that still pass the 10-year rule) plus a custom range, constrained to actual coverage. Lists approved Malaysian context datasets for the variable and region with their year overlap (context only, never NASA data). Aggregation: monthly. Coverage check (valid months, missing months, excluded data) computed from real data. Method shown. If the period is too short, explain and suggest a valid one.
+
+**Screen 5 — Trend explorer (step 4).** Layout follows the NO₂ reference: control bar (variable, region, period, aggregation, Update analysis) above the chart; map card on the right; full-width "Local context & next steps" panel below. Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
 
 **Screen 6 — Comparison.** Matched variable, product, period, units and aggregation. Overlay chart (blue vs orange) with shared axis. Each region's trend reported, plus the difference test (section 8). Both regions highlighted and labeled on the map. Each region and product cited.
 
 **Screen 7 — Next actions.** Allow-listed chips computed by code: Compare with [neighbor], Try another period, Inspect seasonal pattern, Switch to annual view. Each chip appears only when its data path is verified. No free-text question box.
 
-**Screen 8 — Save / share (stretch).** First version: a shareable URL encoding region, variable, period and comparison. Accounts only if everything else is done.
+**Screen 8 — Save / share.** The analysis URL encodes variable, region and period, and **Copy link** works for guests. Signed-in users can **Save** (title + URL state only, never numbers) and get a public link `/i/<shareId>` that anyone can open; `/investigations` lists, renames and deletes saves. Sign-in (`/sign-in`) is Google (OAuth via Supabase, return route `/auth/callback`) or email + password with no confirmation email.
 
 ---
 
 ## 5. Design system
 
+- **Type:** DM Sans for all text (headings at 700), DM Mono for numbers, units and dates (`font-mono`). Loaded with `next/font/google`. **Exception:** the landing headline uses Inter Tight 800, tracking −0.04em (`font-headline`, loaded only by `app/page.tsx`).
+- **Landing variable colours** (tokens `var-rain`, `var-haze`, `var-moisture`, `var-heat`; each ≥ 3:1 on white, enforced by a test): Rainfall `#4164FF`, Haze `#6B7280`, Moisture `#0F8B8D`, Temperature `#FA5C31` (not `#FE6237`, which is 2.99:1).
+- **Emoji:** Microsoft Fluent Emoji, Flat style (MIT; `public/emoji/`, licence file alongside), self-hosted, never system emoji fonts.
 - **Feel:** calm, editorial, evidence-first; iOS / Manus-inspired; not a chat product. Follow the mockup PNGs, not generic dashboard templates.
 - **Colors:** white canvas and cards; black `#000000` text and primary buttons (white text); grey for metadata, separators, gridlines and inactive states.
   - `#4164FF` selected region, active control, primary series
@@ -249,10 +264,12 @@ interface EvidencePacket {
   - Installed: Next.js 16.4 (`cacheComponents` on — anything reading `params`, `searchParams` or `usePathname` must sit inside `<Suspense>`), React 19.3, Tailwind 4.3 via the `@tailwindcss/turbopack` loader in `next.config.ts` (so there is no `postcss.config.mjs`). `AGENTS.md` is managed by `next dev`; leave it alone. This file stays the source of truth.
   - Design tokens live in `app/globals.css` (`@theme`): use `ink`, `muted`, `line`, `wash`, `selected`, `compare`, `neighbor`, `tint`, `warn` classes, never raw hex in components.
 - **zod** (v4) for runtime validation of every data file, the evidence packet and AI output (`lib/evidence/schema.ts`). Types are inferred from the schemas with `z.infer`; do not hand-write duplicate interfaces.
-- **Recharts** for charts. **Static GeoJSON rendered as SVG** for maps (MapLibre only if needed).
+- **Motion:** `motion` (Framer Motion's current package; import from `motion/react`) for the landing animation only. **Icons:** `lucide-react` (`components/variable/variableIcons.tsx`).
+- **Charts:** hand-written SVG (`components/explorer/TrendChart.tsx`); Recharts not installed (add only if a chart needs it).
+- **Maps:** **Leaflet + react-leaflet**, client-only (`next/dynamic` with `ssr: false`). No tile server or API key: water is the `tint` background, neighbouring land is Natural Earth 1:50m (public domain, `data/regions/context-land.geo.json`), states are geoBoundaries ADM1 (`data/regions/malaysia-adm1.geo.json`), and country/sea/city labels come from `lib/map/labels.ts`. CARTO basemaps were tried and now require an API key. Both geometry files are display-only and are rebuilt by `scripts/boundaries/*.py`; Milestone 2 aggregation must use full-resolution boundaries.
 - **Vitest** for TypeScript tests; **pytest** for Python scripts.
 - **Offline Python** (`earthaccess` or direct GES DISC download, `xarray`, `pandas`, `numpy`, `geopandas`/`shapely` for polygon overlap, `pymannkendall` for the reference implementation).
-- **Vercel** hosting. No database for the MVP.
+- **Vercel** hosting. **Supabase** (Postgres + Auth) only for optional accounts: `@supabase/ssr` server clients, `proxy.ts` refreshes the session, row-level security on `investigations`, public share links through the `get_shared_investigation` function (`supabase/migrations/`). All Supabase calls are server-side; session reads sit inside `<Suspense>`.
 
 ```
 app/                 pages and server routes (api/interpret)
@@ -267,7 +284,7 @@ tests/               analysis, parity, compatibility, routes
 docs/                methods.md, mockups/, Radar-Project-UI-Brief.pdf
 ```
 
-**`.env.example`:** `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (app runtime); `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD` (offline scripts only, never deployed).
+**`.env.example`:** `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, optional `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SITE_URL` (app runtime, server-only; never the service-role key; Google OAuth credentials live only in Supabase); `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD` (offline scripts only, never deployed).
 
 ---
 
@@ -284,18 +301,18 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 
 **Milestone 2 — Real data (critical path)**
 - [ ] Verify IMERG collection, version, units, coverage and access; record findings in section 13.
-- [ ] Get Malaysian ADM1 boundaries; confirm licence.
+- [x] Get Malaysian ADM1 boundaries; confirm licence. (geoBoundaries gbOpen MYS-ADM1, ODbL 1.0; display-simplified copy only. Full-resolution file still needed for aggregation.)
 - [ ] Python script: download, aggregate, validate, export series with provenance.
 - [ ] Check grid-cell counts and readiness for Pahang, Terengganu, Selangor.
 - [ ] Python reference stats + TypeScript parity test passing.
 
 **Milestone 3 — Single-region explorer**
-- [ ] Landing with animated tagline from the catalogue and guest entry.
-- [ ] Region map + list, synchronized; unsupported options disabled with reasons.
-- [ ] Variable card with readiness and product details.
-- [ ] Period control limited to valid coverage; coverage panel.
-- [ ] Trend chart with real data, trend line, CI band, gaps, units, source.
-- [ ] Statistics cards and verdict; recompute on changes; empty and invalid states.
+- [x] Landing with animated tagline from the catalogue and guest entry. (Checked in real Chrome: headline, chips and state row change within ~30 ms of each other; pinning pauses ~8 s; reduced motion static; fits 375 px.)
+- [ ] Region map + list, synchronized; unsupported options disabled with reasons. (UI built on the illustrative catalogue; tick when real readiness is wired.)
+- [ ] Variable card with readiness and product details. (UI built; product details pending Milestone 2 verification.)
+- [ ] Period control limited to valid coverage; coverage panel. (Period pop-up built; uses fixture series.)
+- [ ] Trend chart with real data, trend line, CI band, gaps, units, source. (Chart built; synthetic series only.)
+- [ ] Statistics cards and verdict; recompute on changes; empty and invalid states. (Built on fixtures.)
 
 **Milestone 4 — AI reading and next actions**
 - [ ] `/api/interpret` with validation, number check, cache, cap, timeout.
@@ -314,7 +331,7 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 - [ ] README (setup, provenance, method, limitations, demo steps).
 - [ ] Capture demo walkthrough for the 60–90 s video.
 
-**Stretch:** shareable URL state → more variables → accounts.
+**Stretch:** shareable URL state → more variables → accounts. (URL state, save, share links and accounts are built; they need a Supabase project to be live, see `docs/accounts.md`.)
 **Never cut:** real data provenance, valid calculations, the chart, citations, a working guest demo.
 
 ---
@@ -329,7 +346,7 @@ Fill in during Milestone 2. Do not mark readiness until these are confirmed.
 | Record start and latest month | | |
 | Source units and conversion | | |
 | Access method | | |
-| Boundary source and licence | | |
+| Boundary source and licence | geoBoundaries gbOpen MYS ADM1 (MYS-ADM1-15666254, 16 units, year represented 2017), from OpenStreetMap; **ODbL 1.0** (attribution required; derived data stays ODbL). Neighbouring land: Natural Earth 50m, public domain. | geoboundaries.org API, 2026-11-14 |
 | Grid cells per region | | |
 | Valid-month coverage per region | | |
 
@@ -355,4 +372,7 @@ A judge can: open the deployed site with no account; select a truly supported re
 
 - Confirm: Malaysia-only MVP with global as "Coming soon" (global hotspot analysis deferred).
 - Decide: should a testable but short record (e.g. 10–15 years) with p < 0.05 be capped at "Not yet significant"? Section 7 mentions "or a short record" without a threshold; currently not applied.
+- UI preview runs on `data/fixtures/catalogue.malaysia.fixture.json` (real state names; synthetic readiness, grid-cell counts and series, all labelled "Illustrative — not real data"). Swap `lib/catalogue/index.ts` to `data/catalogue.json` after Milestone 2.
+- Context registry `data/context/registry.json` holds metadata only for `fish_landings` and `crops_state` (checked on data.gov.my 2026-11-14); no context values are ingested yet.
+- Decide: whether to add a "Malaysia (nationwide)" region, and whether NO₂ becomes a stretch variable (TROPOMI is ESA; NASA's OMI covers 2004–present).
 - Blockers: (add here during the build)
