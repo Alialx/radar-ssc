@@ -13,6 +13,8 @@ export const ContextDatasetSchema = z.object({
   /** Dataset id on data.gov.my (snake_case there). */
   catalogueId: z.string().min(1),
   title: z.string().min(1),
+  /** Lower-case name for running text, e.g. "fish landings". */
+  shortTitle: z.string().min(1),
   agency: z.string().min(1),
   pageUrl: z.url(),
   licence: z.string().min(1),

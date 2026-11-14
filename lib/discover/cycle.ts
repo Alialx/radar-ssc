@@ -30,7 +30,11 @@ export type CursorTarget =
   | { kind: "state-word" }
   | { kind: "state-item"; index: number }
   | { kind: "cta" }
-  | { kind: "rest" };
+  | { kind: "rest" }
+  /** Region step: the selected state's shape on the map. */
+  | { kind: "map-region" }
+  /** Any registered element; the tip lands at (fx, fy) of its box (defaults 0.3, 0.6). */
+  | { kind: "element"; key: string; fx?: number; fy?: number };
 
 export interface Aim {
   target: CursorTarget;
@@ -85,5 +89,6 @@ export function aimFor(cycle: CycleState, words: { variables: string[]; states: 
 }
 
 export function targetKey(target: CursorTarget): string {
+  if (target.kind === "element") return target.key;
   return "index" in target ? `${target.kind}:${target.index}` : target.kind;
 }
