@@ -5,6 +5,7 @@ import type { AnalysisResult, MonthlyValue } from "@/lib/analysis";
 import type { Period } from "@/lib/evidence/schema";
 import { formatMonth } from "@/lib/explore/period";
 import { addMonths, monthsInclusive } from "@/lib/utils/dates";
+import type { VariableColor } from "@/components/variable/variableColors";
 
 const W = 1000;
 const H = 380;
@@ -23,14 +24,18 @@ export interface TrendChartProps {
   result: AnalysisResult;
   units: string;
   title: string;
+  /** Observed series in the variable colour, CI band in its tint. */
+  color: Pick<VariableColor, "fill" | "tint">;
+  titleClassName?: string;
 }
 
 /**
- * Observed monthly series with the Sen's-slope trend line and a band spanning
+ * Observed monthly series (variable colour) with the black Sen's-slope trend
+ * line and a band (variable tint) spanning
  * its 95% confidence interval. Missing months are marked on the axis. The
  * trend is fitted to deseasonalized anomalies and drawn at the series mean.
  */
-export function TrendChart({ series, period, result, units, title }: TrendChartProps) {
+export function TrendChart({ series, period, result, units, title, color, titleClassName = "text-lg font-bold" }: TrendChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const descId = useId();
   const n = monthsInclusive(period.start, period.end);
@@ -98,10 +103,10 @@ export function TrendChart({ series, period, result, units, title }: TrendChartP
   return (
     <figure className="m-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <figcaption className="text-lg font-bold">{title}</figcaption>
+        <figcaption className={titleClassName}>{title}</figcaption>
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted" aria-label="Legend">
           <li className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-selected" /> Observed values
+            <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: color.fill }} /> Observed values
           </li>
           {trend && (
             <>
@@ -109,7 +114,7 @@ export function TrendChart({ series, period, result, units, title }: TrendChartP
                 <span aria-hidden="true" className="h-0.5 w-5 bg-ink" /> Trend line (Sen&apos;s slope)
               </li>
               <li className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-3 w-5 rounded-sm bg-tint" /> 95% CI of trend
+                <span aria-hidden="true" className="h-3 w-5 rounded-sm" style={{ background: color.tint }} /> 95% CI of trend
               </li>
             </>
           )}
@@ -152,12 +157,12 @@ export function TrendChart({ series, period, result, units, title }: TrendChartP
             {units}
           </text>
 
-          {trend && <path d={trend.band} className="fill-tint" />}
+          {trend && <path d={trend.band} style={{ fill: color.tint }} />}
           {segments.map((d, k) => (
-            <path key={k} d={d} fill="none" className="stroke-selected" strokeWidth={1.6} strokeLinejoin="round" />
+            <path key={k} d={d} fill="none" style={{ stroke: color.fill }} strokeWidth={1.6} strokeLinejoin="round" />
           ))}
           {months.map((m, i) =>
-            m.value === null ? null : <circle key={m.date} cx={x(i)} cy={y(m.value)} r={2} className="fill-surface stroke-selected" strokeWidth={1.2} />,
+            m.value === null ? null : <circle key={m.date} cx={x(i)} cy={y(m.value)} r={2} className="fill-surface" style={{ stroke: color.fill }} strokeWidth={1.2} />,
           )}
           {trend && <line {...trend.line} className="stroke-ink" strokeWidth={2} />}
           {gaps.map((i) => (
@@ -166,7 +171,7 @@ export function TrendChart({ series, period, result, units, title }: TrendChartP
           {hovered && hover !== null && (
             <g>
               <line x1={x(hover)} x2={x(hover)} y1={M.top} y2={H - M.bottom} className="stroke-line-strong" />
-              {hovered.value !== null && <circle cx={x(hover)} cy={y(hovered.value)} r={4.5} className="fill-selected" />}
+              {hovered.value !== null && <circle cx={x(hover)} cy={y(hovered.value)} r={4.5} style={{ fill: color.fill }} />}
             </g>
           )}
         </svg>

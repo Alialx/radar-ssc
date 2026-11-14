@@ -1,92 +1,125 @@
 import type { ReactNode } from "react";
-import { VERDICT_WORDING, type AnalysisResult } from "@/lib/analysis";
+import type { AnalysisResult } from "@/lib/analysis";
 import type { Readiness } from "@/lib/evidence/schema";
-import { formatP, formatSigned, perDecade } from "@/lib/explore/format";
+import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN } from "@/lib/explore/format";
 import { Card } from "@/components/ui/Card";
+import type { VariableColor } from "@/components/variable/variableColors";
 
-/** Trend rate | Significance | Coverage. Meaning is always in the text, never colour alone. */
+/**
+ * How fast | Is it real | How complete. Each card: the number, one plain
+ * sentence built from the computed values, then the method in small grey text.
+ * Meaning is always in the text, never colour alone.
+ */
 export function StatCards({
   result,
   units,
   gridCellCount,
   readiness,
+  color,
+  headingClassName = "font-bold",
 }: {
   result: AnalysisResult;
   units: string;
   gridCellCount?: number;
   readiness: Readiness;
+  color: Pick<VariableColor, "fill" | "tint">;
+  headingClassName?: string;
 }) {
   const tested = result.status === "ok" && result.slopePerYear !== undefined && result.pValue !== undefined;
-  const wording = VERDICT_WORDING[result.verdict];
+  const verdict = VERDICT_PLAIN[result.verdict];
   const direction = result.verdict === "significant_increase" ? "up" : result.verdict === "significant_decrease" ? "down" : "flat";
+  const card = { color, headingClassName };
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <StatCard icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="Trend rate">
+      <StatCard {...card} icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="How fast is it changing?">
         {tested ? (
           <>
             <p className="font-mono text-2xl font-medium tracking-tight">
               {formatSigned(perDecade(result.slopePerYear!))}
               <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units} / decade</span>
             </p>
-            {result.slopeCI95 && (
-              <p className="mt-1 text-sm text-muted">
-                95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]))}</span> to{" "}
-                <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]))}</span>
-              </p>
-            )}
-            {result.changePercentOfMean !== undefined && (
-              <p className="mt-1 text-sm text-muted">
-                ≈ <span className="font-mono">{formatSigned(result.changePercentOfMean, 0)}%</span> of the mean over the period
-              </p>
-            )}
+            <p className="mt-2 text-sm">{rateSentence(result, units)}</p>
+            <Method>
+              Sen&apos;s slope on deseasonalized anomalies
+              {result.slopeCI95 && (
+                <>
+                  {" "}· 95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]))}</span> to{" "}
+                  <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]))}</span>
+                </>
+              )}
+            </Method>
           </>
         ) : (
           <p className="text-sm text-muted">No rate: {result.reason}</p>
         )}
       </StatCard>
 
-      <StatCard icon={<ShieldIcon />} title="Significance">
+      <StatCard {...card} icon={<ShieldIcon />} title="Is the change real?">
         <p className="flex items-center gap-2 text-xl font-bold">
           <span aria-hidden="true" className="font-mono text-base text-muted">
             {direction === "up" ? "▲" : direction === "down" ? "▼" : "◆"}
           </span>
-          {wording.label}
+          {verdict.label}
         </p>
-        {tested && <p className="mt-1 font-mono text-sm text-muted">{formatP(result.pValue!)} · Mann–Kendall (TFPW)</p>}
-        <p className="mt-1 text-sm text-muted">{wording.summary}</p>
+        {verdict.note && <p className="mt-1 text-sm text-muted">{verdict.note}</p>}
+        <p className="mt-2 text-sm">{tested ? significanceSentence(result) : result.reason}</p>
+        {tested && (
+          <Method>
+            Mann–Kendall test with trend-free prewhitening (TFPW) · <span className="font-mono">{formatP(result.pValue!)}</span>
+          </Method>
+        )}
       </StatCard>
 
-      <StatCard icon={<DatabaseIcon />} title="Data coverage">
+      <StatCard {...card} icon={<DatabaseIcon />} title="How complete is the data?">
         <p className="font-mono text-2xl font-medium tracking-tight">
           {result.coverage.valid}
           <span className="text-muted"> / {result.coverage.expected}</span>
           <span className="ml-1.5 font-sans text-sm font-normal text-muted">months valid</span>
         </p>
-        <p className="mt-1 text-sm text-muted">
-          <span className="font-mono">{result.coverage.missing}</span> missing (excluded, never filled)
+        <p className="mt-2 text-sm">{coverageSentence(result.coverage)}</p>
+        {readiness === "limited" && (
+          <p className="mt-2 flex items-center gap-1.5 text-sm">
+            <span aria-hidden="true" className="size-2 rounded-full bg-warn" /> Limited coverage: a small state, so few satellite grid cells
+          </p>
+        )}
+        <Method>
+          A month counts if at least 80% of the state&apos;s area has data
           {gridCellCount !== undefined && (
             <>
               {" "}· <span className="font-mono">{gridCellCount}</span> grid cells
             </>
           )}
-        </p>
-        {readiness === "limited" && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm">
-            <span aria-hidden="true" className="size-2 rounded-full bg-warn" /> Limited coverage
-          </p>
-        )}
+        </Method>
       </StatCard>
     </div>
   );
 }
 
-function StatCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+function Method({ children }: { children: ReactNode }) {
+  return <p className="mt-2 text-xs text-muted">{children}</p>;
+}
+
+function StatCard({
+  icon,
+  title,
+  color,
+  headingClassName,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  color: Pick<VariableColor, "fill" | "tint">;
+  headingClassName: string;
+  children: ReactNode;
+}) {
   return (
     <Card className="!p-5">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-tint text-selected">{icon}</span>
-        <h3 className="font-bold">{title}</h3>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg" style={{ background: color.tint, color: color.fill }}>
+          {icon}
+        </span>
+        <h3 className={headingClassName}>{title}</h3>
       </div>
       <div className="mt-4">{children}</div>
     </Card>
