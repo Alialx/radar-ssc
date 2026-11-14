@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import type { AnalysisResult, MonthlyValue } from "@/lib/analysis";
 import type { Period } from "@/lib/evidence/schema";
+import { unitDigits } from "@/lib/explore/format";
 import { formatMonth } from "@/lib/explore/period";
 import { addMonths, monthsInclusive } from "@/lib/utils/dates";
 import type { VariableColor } from "@/components/variable/variableColors";
@@ -144,7 +145,7 @@ export function TrendChart({ series, period, result, units, title, color, titleC
             <g key={v}>
               <line x1={M.left} x2={W - M.right} y1={y(v)} y2={y(v)} className="stroke-line" strokeDasharray={v === 0 ? undefined : "3 4"} />
               <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-muted font-mono text-[11px]">
-                {v}
+                {Number(v.toFixed(6))}
               </text>
             </g>
           ))}
@@ -181,7 +182,7 @@ export function TrendChart({ series, period, result, units, title, color, titleC
             style={{ left: `${(x(hover) / W) * 100}%`, transform: `translateX(${hover > n / 2 ? "-105%" : "5%"})` }}
           >
             <span className="text-muted">{formatMonth(hovered.date)}</span>{" "}
-            <span className="font-mono">{hovered.value === null ? "missing" : `${hovered.value.toFixed(1)} ${units}`}</span>
+            <span className="font-mono">{hovered.value === null ? "missing" : `${hovered.value.toFixed(unitDigits(units))} ${units}`}</span>
           </div>
         )}
       </div>
@@ -197,5 +198,5 @@ function chartSummary(months: { date: string; value: number | null }[], period: 
   if (!valid.length) return "No valid months in this period.";
   const max = valid.reduce((a, b) => (b.value > a.value ? b : a));
   const min = valid.reduce((a, b) => (b.value < a.value ? b : a));
-  return `Monthly series from ${formatMonth(period.start)} to ${formatMonth(period.end)}: ${valid.length} of ${months.length} months valid. Highest ${max.value.toFixed(1)} ${units} in ${formatMonth(max.date)}; lowest ${min.value.toFixed(1)} ${units} in ${formatMonth(min.date)}.`;
+  return `Monthly series from ${formatMonth(period.start)} to ${formatMonth(period.end)}: ${valid.length} of ${months.length} months valid. Highest ${max.value.toFixed(unitDigits(units))} ${units} in ${formatMonth(max.date)}; lowest ${min.value.toFixed(unitDigits(units))} ${units} in ${formatMonth(min.date)}.`;
 }

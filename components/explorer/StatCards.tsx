@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "@/lib/analysis";
 import type { Readiness } from "@/lib/evidence/schema";
-import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN } from "@/lib/explore/format";
+import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN, unitDigits } from "@/lib/explore/format";
 import { Card } from "@/components/ui/Card";
 import type { VariableColor } from "@/components/variable/variableColors";
 
@@ -36,7 +36,7 @@ export function StatCards({
         {tested ? (
           <>
             <p className="font-mono text-2xl font-medium tracking-tight">
-              {formatSigned(perDecade(result.slopePerYear!))}
+              {formatSigned(perDecade(result.slopePerYear!), unitDigits(units))}
               <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units} / decade</span>
             </p>
             <p className="mt-2 text-sm">{rateSentence(result, units)}</p>
@@ -44,8 +44,8 @@ export function StatCards({
               Sen&apos;s slope on deseasonalized anomalies
               {result.slopeCI95 && (
                 <>
-                  {" "}· 95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]))}</span> to{" "}
-                  <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]))}</span>
+                  {" "}· 95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]), unitDigits(units))}</span> to{" "}
+                  <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]), unitDigits(units))}</span>
                 </>
               )}
             </Method>

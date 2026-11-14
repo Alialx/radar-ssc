@@ -43,7 +43,7 @@
       "label": "Haze",
       "taglineWord": "haze",
       "description": "Airborne particles (aerosols) that reduce visibility, from satellite retrievals.",
-      "reason": "Planned. A NASA aerosol product has not been chosen or verified yet."
+      "reason": "NASA MAIAC aerosol optical depth (MCD19A2 v6.1) selected; state series are being processed and verified."
     },
     {
       "id": "soil-moisture",

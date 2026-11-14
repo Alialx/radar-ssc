@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AnalysisResult } from "@/lib/analysis";
 import type { ContextMatch } from "@/lib/context";
 import type { CatalogueProduct, Citation } from "@/lib/evidence/schema";
-import { formatSigned, perDecade } from "@/lib/explore/format";
+import { formatSigned, perDecade, unitDigits } from "@/lib/explore/format";
 import { formatMonth } from "@/lib/explore/period";
 import { Card } from "@/components/ui/Card";
 
@@ -63,7 +63,7 @@ export function SourcesMethods({
               {result.olsCrossCheck && (
                 <Row
                   term="OLS cross-check"
-                  value={`${formatSigned(perDecade(result.olsCrossCheck.slopePerYear))} ${units}/decade (95% CI ${formatSigned(perDecade(result.olsCrossCheck.ci95[0]))} to ${formatSigned(perDecade(result.olsCrossCheck.ci95[1]))}). Autocorrelation can make this interval too narrow.`}
+                  value={`${formatSigned(perDecade(result.olsCrossCheck.slopePerYear), unitDigits(units))} ${units}/decade (95% CI ${formatSigned(perDecade(result.olsCrossCheck.ci95[0]), unitDigits(units))} to ${formatSigned(perDecade(result.olsCrossCheck.ci95[1]), unitDigits(units))}). Autocorrelation can make this interval too narrow.`}
                 />
               )}
             </dl>
