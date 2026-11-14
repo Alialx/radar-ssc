@@ -24,8 +24,9 @@
   --color-warn: #ffb62e; /* limited coverage / warning marker — always with a label */
 
   /* Type */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif; /* headings: DM Sans 700 */
+  --font-mono: var(--font-dm-mono), ui-monospace, "SFMono-Regular", monospace; /* numbers, units, dates */
 
   /* Shape */
   --radius-card: 1rem;
@@ -61,4 +62,71 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Leaflet map: keep the basemap calm and the controls in the Radar style. */
+.radar-map.leaflet-container {
+  background: var(--color-tint);
+  font-family: var(--font-sans);
+}
+.radar-map .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgb(255 255 255 / 0.85);
+}
+.radar-map .leaflet-bar a {
+  color: var(--color-ink);
+}
+.radar-map path.radar-region:focus-visible {
+  outline: none;
+  stroke: var(--color-ink);
+  stroke-width: 3px;
+}
+.radar-map path.radar-region-disabled {
+  cursor: default;
+}
+.radar-map-label {
+  pointer-events: none;
+}
+.radar-map-label span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  line-height: 1;
+  text-shadow: 0 0 3px var(--color-surface), 0 0 3px var(--color-surface);
+}
+.radar-map-label .label-country {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+}
+.radar-map-label .label-sea {
+  font-size: 12px;
+  color: var(--color-subtle);
+  text-shadow: none;
+}
+.radar-map-label .label-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-4px, -50%);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+.radar-map-label .label-city i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  flex: none;
+}
+.radar-map-label .label-state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.radar-map-label .label-state-selected {
+  color: var(--color-surface);
+  text-shadow: 0 0 3px var(--color-selected), 0 0 3px var(--color-selected);
+}
+.radar-map-label .label-state-neighbor {
+  color: var(--color-ink);
 }
