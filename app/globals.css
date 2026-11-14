@@ -21,6 +21,7 @@
   --color-compare: #fe6237; /* comparison series */
   --color-neighbor: #7cc3ff; /* neighboring regions, secondary cues */
   --color-tint: #d7f2fa; /* map water, confidence band — never a full-screen fill */
+  --color-sea: #f4f8fb; /* region map sea: paler than tint so states stand out */
   --color-warn: #ffb62e; /* limited coverage / warning marker — always with a label */
 
   /* Landing headline variable colours (≥ 3:1 on white for large text; tested) */
@@ -75,69 +76,37 @@
   }
 }
 
-/* Leaflet map: keep the basemap calm and the controls in the Radar style. */
-.radar-map.leaflet-container {
-  background: var(--color-tint);
-  font-family: var(--font-sans);
+/* Region dropdown panel (Radix Popover): fade + scale from 0.97 + 6 px slide. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.radar-map .leaflet-control-attribution {
-  font-size: 10px;
-  background: rgb(255 255 255 / 0.85);
+@keyframes popover-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
-.radar-map .leaflet-bar a {
-  color: var(--color-ink);
+.radar-popover[data-state="open"] {
+  animation: popover-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: var(--radix-popover-content-transform-origin);
 }
-.radar-map path.radar-region:focus-visible {
-  outline: none;
-  stroke: var(--color-ink);
-  stroke-width: 3px;
+.radar-popover[data-state="closed"] {
+  animation: popover-out 120ms ease-in;
+  transform-origin: var(--radix-popover-content-transform-origin);
 }
-.radar-map path.radar-region-disabled {
-  cursor: default;
-}
-.radar-map-label {
-  pointer-events: none;
-}
-.radar-map-label span {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  line-height: 1;
-  text-shadow: 0 0 3px var(--color-surface), 0 0 3px var(--color-surface);
-}
-.radar-map-label .label-country {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--color-muted);
-}
-.radar-map-label .label-sea {
-  font-size: 12px;
-  color: var(--color-subtle);
-  text-shadow: none;
-}
-.radar-map-label .label-city {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transform: translate(-4px, -50%);
-  font-size: 11px;
-  color: var(--color-ink);
-}
-.radar-map-label .label-city i {
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: var(--color-ink);
-  flex: none;
-}
-.radar-map-label .label-state {
-  font-size: 13px;
-  font-weight: 600;
-}
-.radar-map-label .label-state-selected {
-  color: var(--color-surface);
-  text-shadow: 0 0 3px var(--color-selected), 0 0 3px var(--color-selected);
-}
-.radar-map-label .label-state-neighbor {
-  color: var(--color-ink);
+
+/* Region map: fills ease between states; reduced motion makes them instant (rule above). */
+.radar-svg-map path.region {
+  transition: fill 260ms ease, fill-opacity 260ms ease, stroke 260ms ease;
 }

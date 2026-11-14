@@ -13,7 +13,7 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 
 ## 1. Non-negotiables
 
-1. **Never invent, simulate or silently substitute NASA measurements, coverage, statistics, citations or availability.** Fixtures and mockups must be visibly labeled ("Illustrative — not real data") and flagged `isFixture: true` in data.
+1. **Never invent, simulate or silently substitute NASA measurements, coverage, statistics, citations or availability.** Fixtures and mockups must be visibly labeled (grey "Illustrative preview" tag, `components/ui/IllustrativeTag.tsx`) and flagged `isFixture: true` in data.
 2. **Numbers come from code only.** Data prep, aggregation, missing-data handling, statistics and comparison compatibility are deterministic and tested. The AI never authors or alters a number.
 3. **The product works without AI.** If the AI call fails, times out or returns invalid output, show the deterministic fallback (section 9).
 4. **No causal claims from correlation.** A non-significant result is not proof of no change. Always disclose method, seasonality handling, autocorrelation handling, missing data, spatial scale and period.
@@ -38,7 +38,7 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 ## 3. Scope
 
 **MVP (must ship)**
-- Malaysia as the anchor country. 2–3 named regions. Target: **Pahang, Terengganu, Selangor**, pending validation (section 6).
+- Malaysia as the anchor country. **All 16 states and federal territories are processed** (10 Ready, 6 Limited; section 6 and 9). **Sarawak is the suggested starting region** (decided 2026-11-14).
 - One variable: monthly precipitation from **NASA GPM IMERG Final Run monthly** (version verified in the data step).
 - One documented trend and significance workflow (section 7).
 - One matched two-region comparison (section 8).
@@ -58,7 +58,7 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 
 ## 4. User journey and screens
 
-**Journey (revised 2026-11-14, supersedes the PDF order):** Landing → **variable** (`/explore`) → **region** on a Malaysia map or list (`/explore/[variableId]`) → **period pop-up** over the region page, with coverage check and local context → **analysis** (`/explore/[variableId]/[regionId]?from=YYYY-MM&to=YYYY-MM`) → chart, stats, citations → AI reading → next-action chips → compare a region. Opening an analysis URL without a valid period shows the pop-up first. The URL is the shareable link (no accounts). Direct analysis never requires a curated story or sign-in.
+**Journey (revised 2026-11-14, supersedes the PDF order):** Landing → **variable** (`/explore`) → **region** on a Malaysia map or list (`/explore/[variableId]`) → **period page** (`/explore/[variableId]/[regionId]/setup?from=&to=`, decided 2026-11-14, replaces the pop-up) with timeline, coverage check and local context → **analysis** (`/explore/[variableId]/[regionId]?from=YYYY-MM&to=YYYY-MM`) → chart, stats, citations → AI reading → next-action chips → compare a region. Opening an analysis URL without a valid period redirects to the period page. Every step keeps its selections in the URL (`lib/explore/urls.ts`) and shows `StepNav` (step indicator with links back to completed steps + a quiet "← Back"). The URL is the shareable link (no accounts). Direct analysis never requires a curated story or sign-in.
 
 **Screen 1 — Discover (built 2026-11-14, `components/discover/`).** Two-line headline "Discover [variable] / trends in [emoji state]". The variable word and the state alternate on ~1.4 s beats (~2.8 s per full cycle). Below it:
 - variable chips (Rainfall, Haze, Moisture, Temperature) and a dot-separated state row (8 featured states with Fluent Emoji) plus a "next state" button;
@@ -70,17 +70,17 @@ A decorative "Radar agent" cursor glides to whatever is about to change.
 Rules:
 - **The words come from the catalogue** (`taglineWord`, `shortLabel`), and options that are not Ready show "Soon".
 - Clicking a chip or state pins it and pauses cycling for 8 s; cycling also stops while the tab is hidden.
-- Reduced motion: a static "Discover rainfall trends in 🌿 Pahang" with the cursor at rest.
+- Reduced motion: a static "Discover rainfall trends in 🦜 Sarawak" with the cursor at rest. Sarawak is the first featured state.
 - Screen readers hear one static sentence.
 - The cursor is hidden below 640 px.
 
-**Screen 2 — Region selection (step 2, after the variable).** Left: All Malaysia / Peninsular / Borneo tabs, search, region list with readiness badges for the chosen variable. Right: Leaflet map of the 16 states and federal territories (cities are labels for orientation only; they are too small for a trend). Choosing a region opens the period pop-up. Map and list stay synchronized. Selecting does not run analysis. **Region names and boundaries are static files; readiness labels always come from the verified catalogue.** Unsupported areas explain why.
+**Screen 2 — Region selection (step 2, after the variable).** Left: All Malaysia / Peninsular / Borneo tabs, search, region list with readiness badges for the chosen variable. Right: SVG map (`components/region/MalaysiaMap.tsx`, d3-geo) of the 16 states and federal territories (cities are labels for orientation only; they are too small for a trend). Continue goes to the period page; `?region=` preselects a state. **Sarawak is listed first with a "Suggested" tag** (`SUGGESTED_REGION_ID` in `lib/catalogue/index.ts`), also first in the analysis page's region menu and the landing state row. Map and list stay synchronized. Selecting does not run analysis. **Region names and boundaries are static files; readiness labels always come from the verified catalogue.** Unsupported areas explain why.
 
-**Screen 3 — Variable and readiness (now step 1, `/explore`).** Variable cards; only Ready or Limited variables are selectable. Selected card shows exact product and version, units, cadence, spatial resolution, record dates, measurement type (satellite estimate / model / reanalysis) and caveats. Optional neutral suggested question, e.g. "Has monthly rainfall changed over the available record?"
+**Screen 3 — Variable and readiness (now step 1, `/explore`).** Redesigned 2026-11-14 (`components/variable/VariableFolder.tsx`): centred heading in the landing face, variable cards peeking out of an SVG file folder; hover/focus lifts a card and fills it with its variable colour; selecting pulls it out into a detail panel (shared layout animation); below 768 px a tinted accordion. Only Ready or Limited variables can continue to step 2; Coming soon cards open to show the planned product only. Selected card shows exact product and version, units, cadence, spatial resolution, record dates, measurement type (satellite estimate / model / reanalysis) and caveats. Optional neutral suggested question, e.g. "Has monthly rainfall changed over the available record?"
 
-**Screen 4 — Period pop-up (step 3).** A dialog, not a page. Quick choices (full record and trailing windows that still pass the 10-year rule) plus a custom range, constrained to actual coverage. Lists approved Malaysian context datasets for the variable and region with their year overlap (context only, never NASA data). Aggregation: monthly. Coverage check (valid months, missing months, excluded data) computed from real data. Method shown. If the period is too short, explain and suggest a valid one.
+**Screen 4 — Period page (step 3, `components/period/`).** A page, not a dialog (revised 2026-11-14). Heading "When should we look at [variable] in [emoji] [state]?" and the valid record. A dual-handle timeline over the whole record (snaps to months; arrows = month, Page keys = year, Home/End) with a coverage strip (one tick per month, valid or missing, never values), quick pills (full record, trailing windows passing the 10-year rule) and an "Exact dates" fallback. Live check line (valid, missing, grid cells, testable); Run is disabled with the reason when too short. Context datasets are "clues": bars on the same year scale, overlap highlighted, expandable source card, "Context only". The AgentCursor tours the bars, strip and check line with question chips; answers come from `lib/period/questions.ts` (metadata + computed values, no AI, context answers end with the not-a-cause reminder) and the same Q&A is a "Questions about this data" list for keyboard, screen readers and mobile.
 
-**Screen 5 — Trend explorer (step 4).** Layout follows the NO₂ reference: control bar (variable, region, period, aggregation, Update analysis) above the chart; map card on the right; full-width "Local context & next steps" panel below. Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
+**Screen 5 — Trend explorer (step 4).** Restyled 2026-11-14: series in the variable colour, black trend line, CI band in the variable tint, cards "How fast is it changing?" / "Is the change real?" / "How complete is the data?" with one plain sentence each (`lib/explore/format.ts`) and the method in grey, sidebar map is `MalaysiaMap mode="context"`. Layout follows the NO₂ reference: control bar (variable, region, period, aggregation, Update analysis) above the chart; map card on the right; full-width "Local context & next steps" panel below. Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
 
 **Screen 6 — Comparison.** Matched variable, product, period, units and aggregation. Overlay chart (blue vs orange) with shared axis. Each region's trend reported, plus the difference test (section 8). Both regions highlighted and labeled on the map. Each region and product cited.
 
@@ -94,6 +94,7 @@ Rules:
 
 - **Type:** DM Sans for all text (headings at 700), DM Mono for numbers, units and dates (`font-mono`). Loaded with `next/font/google`. **Exception:** the landing headline uses Inter Tight 800, tracking −0.04em (`font-headline`, loaded only by `app/page.tsx`).
 - **Landing variable colours** (tokens `var-rain`, `var-haze`, `var-moisture`, `var-heat`; each ≥ 3:1 on white, enforced by a test): Rainfall `#4164FF`, Haze `#6B7280`, Moisture `#0F8B8D`, Temperature `#FA5C31` (not `#FE6237`, which is 2.99:1).
+- **Card fills** (`components/variable/variableColors.ts`, shared with the landing): white text needs 4.5:1, so Moisture fills use `#0D7F81` and Temperature `#CC4317` (tested).
 - **Emoji:** Microsoft Fluent Emoji, Flat style (MIT; `public/emoji/`, licence file alongside), self-hosted, never system emoji fonts.
 - **Feel:** calm, editorial, evidence-first; iOS / Manus-inspired; not a chat product. Follow the mockup PNGs, not generic dashboard templates.
 - **Colors:** white canvas and cards; black `#000000` text and primary buttons (white text); grey for metadata, separators, gridlines and inactive states.
@@ -112,8 +113,8 @@ Rules:
 ## 6. Data
 
 **Primary product:** NASA GPM IMERG Final Run, monthly, 0.1° grid (collection `GPM_3IMERGM`). Verify during the data step:
-- Current version (V07 at time of writing; V08 may replace it). Use one version only and record it.
-- Record start (June 2000) and latest available month (Final Run lags about 3–4 months).
+- Current version (V07 at time of writing; V08 may replace it). Use one version only and record it. **Verified 2026-11-14: V07 (files V07B), see section 13.**
+- Record start and latest available month. **Verified: V07 runs 1998-01 to 2025-09 (it includes the TRMM era; latest month ~14 months behind, not 3–4).**
 - **Units: read the units attribute from the file.** The monthly product stores a mean precipitation rate (check whether mm/hr or mm/day). **Display monthly totals in mm/month**, converting by the number of hours or days in each month. Document the conversion.
 - Known caveat to disclose: satellite estimates have lower skill in coastal zones and complex terrain, and changes in the satellite constellation can affect multi-year comparisons.
 - Access: GES DISC download requires an Earthdata login. Used only by offline scripts, never at runtime.
@@ -123,7 +124,7 @@ Rules:
 **Regional aggregation (offline, Python):**
 - Area-weighted mean of grid cells intersecting the polygon; weight = fractional overlap × cos(latitude).
 - A month is valid if at least 80% of the region's weighted area has valid data; otherwise it is recorded as missing.
-- Readiness: **Ready** if the region has at least 20 grid cells and at least 90% valid months; **Limited** if fewer cells or more gaps; **Coming soon** if not processed. Small states (Perlis, Melaka, Putrajaya) are expected to be Limited.
+- Readiness: **Ready** if the region covers at least 20 grid cells' worth of area (sum of overlap fractions, so coastal slivers do not count as whole cells; decided 2026-11-14) and at least 90% valid months; **Limited** if less area or more gaps; **Coming soon** if not processed. Small states (Perlis, Melaka, Putrajaya) are expected to be Limited.
 
 **Output:** one compact JSON per region and variable in `data/series/`, plus `data/catalogue.json` (readiness, product metadata, citations) and `data/regions.geojson` (simplified). Include source URL, DOI, version and access date. **Total `data/` budget: under 5 MB.**
 
@@ -202,6 +203,27 @@ Statistics run **at runtime in TypeScript** (`lib/analysis/`) so period changes 
 - **Cache** by `packetHash`. Demo results may be cached to a static file so judges' clicks cost nothing.
 - **Per-visitor cap** (for example 10 calls per session) and a spending limit set in the Anthropic Console.
 
+**Limited regions: what the agent must know (decided 2026-11-14).** Limited states stay selectable on purpose. They have complete records, but their area is too small for a robust state average from a 0.1° grid (about 11 km cells). Ready needs at least 20 cells' worth of area.
+
+| Limited state | Cells touched | Area in cells |
+|---|---|---|
+| Kuala Lumpur | 6 | 2.0 |
+| Labuan | 5 | 0.8 |
+| Melaka | 25 | 13.5 |
+| Penang | 20 | 8.6 |
+| Perlis | 15 | 6.7 |
+| Putrajaya | 4 | 0.4 |
+
+When `packet.readiness === "limited"`, the reading must:
+- **Say why the state is Limited:** small area, few satellite grid cells, and much of each cell lying outside the state (coast or neighbouring state). This is a caveat, not a "no data" message.
+- **Not present the trend as a state-wide finding** with the same confidence as a Ready state. Suggest comparing with a Ready neighbour (e.g. Selangor for Kuala Lumpur and Putrajaya, Kedah for Perlis and Penang, Sabah for Labuan, Negeri Sembilan or Johor for Melaka) only when that action ID is in the packet's allow-list.
+- **Expect larger edge effects** for the federal territories: Kuala Lumpur and Putrajaya sit inside Selangor's grid cells, and Labuan is an island covering under one cell.
+
+Other data facts the agent should know:
+- The record is IMERG V07, 1998-01 to 2025-09.
+- It mixes the TRMM era (to 2014) and the GPM era. Never attribute a change around 2014 to the climate without that caveat.
+- Every state has 333 of 333 valid months.
+
 **Deterministic fallback:** a generic template filled from the computed numbers (direction, rate, verdict, coverage, period). It is not pre-written per region; it works for any result.
 
 **Model:** Claude API. Model name from env var `ANTHROPIC_MODEL` (use a small, cheap model). Key from `ANTHROPIC_API_KEY`, server-only.
@@ -266,7 +288,7 @@ interface EvidencePacket {
 - **zod** (v4) for runtime validation of every data file, the evidence packet and AI output (`lib/evidence/schema.ts`). Types are inferred from the schemas with `z.infer`; do not hand-write duplicate interfaces.
 - **Motion:** `motion` (Framer Motion's current package; import from `motion/react`) for the landing animation only. **Icons:** `lucide-react` (`components/variable/variableIcons.tsx`).
 - **Charts:** hand-written SVG (`components/explorer/TrendChart.tsx`); Recharts not installed (add only if a chart needs it).
-- **Maps:** **Leaflet + react-leaflet**, client-only (`next/dynamic` with `ssr: false`). No tile server or API key: water is the `tint` background, neighbouring land is Natural Earth 1:50m (public domain, `data/regions/context-land.geo.json`), states are geoBoundaries ADM1 (`data/regions/malaysia-adm1.geo.json`), and country/sea/city labels come from `lib/map/labels.ts`. CARTO basemaps were tried and now require an API key. Both geometry files are display-only and are rebuilt by `scripts/boundaries/*.py`; Milestone 2 aggregation must use full-resolution boundaries.
+- **Maps:** hand-drawn SVG with `d3-geo` (`MalaysiaMap`, region step and analysis sidebar). Leaflet was retired 2026-11-14 (the `leaflet` / `react-leaflet` packages are still installed and can be removed). No tile server or API key: water is the `tint` background, neighbouring land is Natural Earth 1:50m (public domain, `data/regions/context-land.geo.json`), states are geoBoundaries ADM1 (`data/regions/malaysia-adm1.geo.json`), and country/sea/city labels come from `lib/map/labels.ts`. CARTO basemaps were tried and now require an API key. Both geometry files are display-only and are rebuilt by `scripts/boundaries/*.py`; Milestone 2 aggregation must use full-resolution boundaries.
 - **Vitest** for TypeScript tests; **pytest** for Python scripts.
 - **Offline Python** (`earthaccess` or direct GES DISC download, `xarray`, `pandas`, `numpy`, `geopandas`/`shapely` for polygon overlap, `pymannkendall` for the reference implementation).
 - **Vercel** hosting. **Supabase** (Postgres + Auth) only for optional accounts: `@supabase/ssr` server clients, `proxy.ts` refreshes the session, row-level security on `investigations`, public share links through the `get_shared_investigation` function (`supabase/migrations/`). All Supabase calls are server-side; session reads sit inside `<Suspense>`.
@@ -300,18 +322,18 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 - [ ] `docs/methods.md` first draft. (Deferred from Milestone 1 by request.)
 
 **Milestone 2 — Real data (critical path)**
-- [ ] Verify IMERG collection, version, units, coverage and access; record findings in section 13.
+- [x] Verify IMERG collection, version, units, coverage and access; record findings in section 13. (`scripts/imerg/verify.py`)
 - [x] Get Malaysian ADM1 boundaries; confirm licence. (geoBoundaries gbOpen MYS-ADM1, ODbL 1.0; display-simplified copy only. Full-resolution file still needed for aggregation.)
-- [ ] Python script: download, aggregate, validate, export series with provenance.
-- [ ] Check grid-cell counts and readiness for Pahang, Terengganu, Selangor.
-- [ ] Python reference stats + TypeScript parity test passing.
+- [x] Python script: download, aggregate, validate, export series with provenance. (`scripts/imerg/download.py` keeps a Malaysia window per month and deletes each 19 MB global file; `aggregate.py` writes `data/series/imerg-monthly/*.json`, `data/catalogue.json`, `lib/catalogue/series.generated.ts`. Setup: `python -m venv .venv` + `scripts/requirements.txt`.)
+- [x] Check grid-cell counts and readiness for Pahang, Terengganu, Selangor. (All 16 states processed: 10 Ready, 6 Limited; see section 13.)
+- [x] Python reference stats + TypeScript parity test passing. (`scripts/reference/radar_stats.py`, checked against scipy and pymannkendall; 14 shared cases in `tests/parity/cases.json` incl. real IMERG series.)
 
 **Milestone 3 — Single-region explorer**
 - [x] Landing with animated tagline from the catalogue and guest entry. (Checked in real Chrome: headline, chips and state row change within ~30 ms of each other; pinning pauses ~8 s; reduced motion static; fits 375 px.)
 - [ ] Region map + list, synchronized; unsupported options disabled with reasons. (UI built on the illustrative catalogue; tick when real readiness is wired.)
 - [ ] Variable card with readiness and product details. (UI built; product details pending Milestone 2 verification.)
-- [ ] Period control limited to valid coverage; coverage panel. (Period pop-up built; uses fixture series.)
-- [ ] Trend chart with real data, trend line, CI band, gaps, units, source. (Chart built; synthetic series only.)
+- [ ] Period control limited to valid coverage; coverage panel. (Period page with timeline built on real IMERG coverage; needs a real-browser pass of drag, keyboard and the agent tour.)
+- [x] Trend chart with real data, trend line, CI band, gaps, units, source. (Real IMERG V07, all 16 states.)
 - [ ] Statistics cards and verdict; recompute on changes; empty and invalid states. (Built on fixtures.)
 
 **Milestone 4 — AI reading and next actions**
@@ -342,13 +364,13 @@ Fill in during Milestone 2. Do not mark readiness until these are confirmed.
 
 | Item | Finding | Source / date checked |
 |---|---|---|
-| IMERG collection and version | | |
-| Record start and latest month | | |
-| Source units and conversion | | |
-| Access method | | |
+| IMERG collection and version | `GPM_3IMERGM` **V07** (granules `3B-MO.MS.MRG.3IMERG.*.V07B.HDF5`), CMR concept C2723754851-GES_DISC, DOI 10.5067/GPM/IMERG/3B-MONTH/07. One version only. | CMR + file headers, 2026-11-14 |
+| Record start and latest month | **1998-01 to 2025-09**, 333 monthly granules, no gaps. Spans TRMM era and GPM era (disclosed as a caveat). | CMR search, 2026-11-14 |
+| Source units and conversion | `Grid/precipitation` in **mm/hr** (mean rate), dims (time, lon, lat), fill −9999.9, 0.1° cell centres. Display mm/month = rate × 24 × days in month. | HDF5 attributes, 2026-11-14 |
+| Access method | Earthdata login (`earthaccess`, credentials in `.env.local`, GES DISC app authorised); offline scripts only. Each global file (~19 MB) is reduced to a 98–121°E, 0.5°S–8.5°N window and deleted. | 2026-11-14 |
 | Boundary source and licence | geoBoundaries gbOpen MYS ADM1 (MYS-ADM1-15666254, 16 units, year represented 2017), from OpenStreetMap; **ODbL 1.0** (attribution required; derived data stays ODbL). Neighbouring land: Natural Earth 50m, public domain. | geoboundaries.org API, 2026-11-14 |
-| Grid cells per region | | |
-| Valid-month coverage per region | | |
+| Grid cells per region | Touched (area-equivalent) cells: Johor 213 (155.8) Ready; Kedah 117 (77.4) Ready; Kelantan 159 (121.3) Ready; Kuala Lumpur 6 (2.0) Limited; Labuan 5 (0.8) Limited; Melaka 25 (13.5) Limited; Negeri Sembilan 74 (54.2) Ready; Pahang 358 (294.2) Ready; Penang 20 (8.6) Limited; Perak 219 (169.7) Ready; Perlis 15 (6.7) Limited; Putrajaya 4 (0.4) Limited; Sabah 736 (604.2) Ready; Sarawak 1158 (1006.7) Ready; Selangor 98 (64.6) Ready; Terengganu 152 (104.9) Ready. | `aggregate.py`, 2026-11-14 |
+| Valid-month coverage per region | 333 of 333 months valid (100%) in every state under the 80%-valid-area rule. | `aggregate.py`, 2026-11-14 |
 
 ---
 
@@ -372,7 +394,8 @@ A judge can: open the deployed site with no account; select a truly supported re
 
 - Confirm: Malaysia-only MVP with global as "Coming soon" (global hotspot analysis deferred).
 - Decide: should a testable but short record (e.g. 10–15 years) with p < 0.05 be capped at "Not yet significant"? Section 7 mentions "or a short record" without a threshold; currently not applied.
-- UI preview runs on `data/fixtures/catalogue.malaysia.fixture.json` (real state names; synthetic readiness, grid-cell counts and series, all labelled "Illustrative — not real data"). Swap `lib/catalogue/index.ts` to `data/catalogue.json` after Milestone 2.
+- The app reads the real `data/catalogue.json` (IMERG V07). `data/fixtures/catalogue.malaysia.fixture.json` remains for schema tests only.
+- Decide: default analysis period. The record starts in 1998 (TRMM era); constellation change around 2014 is disclosed but not modelled.
 - Context registry `data/context/registry.json` holds metadata only for `fish_landings` and `crops_state` (checked on data.gov.my 2026-11-14); no context values are ingested yet.
 - Decide: whether to add a "Malaysia (nationwide)" region, and whether NO₂ becomes a stretch variable (TROPOMI is ESA; NASA's OMI covers 2004–present).
 - Blockers: (add here during the build)

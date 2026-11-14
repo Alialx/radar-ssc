@@ -13,7 +13,7 @@ export default function SignInPage() {
     <div className="mx-auto max-w-md py-8 sm:py-14">
       <h1 className="text-3xl font-bold tracking-tight">Save your investigations</h1>
       <p className="mt-2 text-muted">
-        Sign in to keep a list of investigations and share them with a link. Exploring Radar never needs an account.
+        Sign in to save and share your investigations.
       </p>
       <Card className="mt-8">
         {isAuthConfigured() ? (
@@ -21,7 +21,7 @@ export default function SignInPage() {
             <SignInForm />
           </Suspense>
         ) : (
-          <p className="text-sm text-muted">Accounts are not set up on this deployment. You can still explore and copy links to share.</p>
+          <p className="text-sm text-muted"></p>
         )}
       </Card>
       <p className="mt-6 text-center text-sm text-muted">

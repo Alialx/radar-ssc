@@ -31,3 +31,52 @@ export function plainSummary(result: AnalysisResult, place: string, variable: st
     result.changePercentOfMean !== undefined ? ` Over the period that is about ${formatSigned(result.changePercentOfMean, 0)}% of the average month.` : "";
   return `${variable} in ${place}, ${when}: the estimated trend is ${rate}${ci}. ${VERDICT_WORDING[result.verdict].label} (${formatP(result.pValue)}). ${VERDICT_WORDING[result.verdict].summary}${size} ${coverage}.`;
 }
+
+/** Plain verdict wording for the analysis cards (never colour alone). */
+export const VERDICT_PLAIN: Record<AnalysisResult["verdict"], { label: string; note?: string }> = {
+  significant_increase: { label: "Significant increase" },
+  significant_decrease: { label: "Significant decrease" },
+  not_yet_significant: { label: "Not yet significant", note: "A change may be present, but the evidence isn't strong enough yet." },
+  no_detectable_trend: { label: "No detectable trend", note: "This is not proof of no change." },
+  not_testable: { label: "Not enough data to test" },
+};
+
+/** Rounded for reading: whole numbers from 10 up, one decimal below. */
+function about(value: number): string {
+  const abs = Math.abs(value);
+  return abs >= 10 ? String(Math.round(abs)) : abs.toFixed(1);
+}
+
+/** "About 18 mm/month more each decade; over the whole period that is roughly 20% of the average month." */
+export function rateSentence(result: AnalysisResult, units: string): string | null {
+  if (result.status !== "ok" || result.slopePerYear === undefined) return null;
+  const decade = perDecade(result.slopePerYear);
+  const amount = about(decade);
+  if (Number(amount) === 0) return "Close to zero change each decade.";
+  const first = `About ${amount} ${units} ${decade > 0 ? "more" : "less"} each decade`;
+  if (result.changePercentOfMean === undefined) return `${first}.`;
+  const pct = Math.round(Math.abs(result.changePercentOfMean));
+  return `${first}; over the whole period that is roughly ${pct}% of the average month.`;
+}
+
+/**
+ * What the p-value means in plain words. A p-value is not the chance that the
+ * result is a fluke, so the wording conditions on "no real trend".
+ */
+export function significanceSentence(result: AnalysisResult): string | null {
+  const p = result.pValue;
+  if (result.status !== "ok" || p === undefined) return null;
+  const shown = `(${formatP(p)})`;
+  if (p < 0.001) return `A trend this strong would be very unlikely if there were no real trend ${shown}.`;
+  if (p < 0.01) return `A trend this strong would be unlikely if there were no real trend ${shown}.`;
+  if (p < 0.05) return `A trend this strong would turn up less than 1 time in 20 if there were no real trend ${shown}.`;
+  if (p < 0.1) return `A trend this size could still turn up by chance fairly often ${shown}.`;
+  return `A trend this size could easily turn up by chance ${shown}.`;
+}
+
+/** "All 333 months have valid data." or "331 of 333 months have valid data; 2 missing months are left out, never filled in." */
+export function coverageSentence(coverage: { expected: number; valid: number; missing: number }): string {
+  if (coverage.missing === 0) return `All ${coverage.valid} months have valid data.`;
+  const missing = coverage.missing === 1 ? "1 missing month is" : `${coverage.missing} missing months are`;
+  return `${coverage.valid} of ${coverage.expected} months have valid data; ${missing} left out, never filled in.`;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useAnimate, useSpring } from "motion/react";
-import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode, type RefObject } from "react";
 import { targetKey, type Aim } from "@/lib/discover/cycle";
 
 const SPRING = { stiffness: 110, damping: 17, mass: 0.9 };
@@ -10,7 +10,9 @@ const SPRING = { stiffness: 110, damping: 17, mass: 0.9 };
  * Decorative "Radar agent" pointer. Glides on springs to whatever the cycle is
  * about to change, "clicks" on arrival, bobs while idle. aria-hidden,
  * pointer-events none, hidden below 640 px, static under reduced motion.
- * Coordinates are relative to `containerRef`.
+ * Coordinates are relative to `containerRef`. `children` (e.g. question chips
+ * or an answer bubble) sit under the tooltip and are the only part that takes
+ * pointer input; they must also be offered elsewhere for keyboard users.
  */
 export function AgentCursor({
   aim,
@@ -18,12 +20,14 @@ export function AgentCursor({
   reduced,
   containerRef,
   targets,
+  children,
 }: {
   aim: Aim;
   clicks: number;
   reduced: boolean;
   containerRef: RefObject<HTMLElement | null>;
-  targets: RefObject<Map<string, HTMLElement>>;
+  targets: RefObject<Map<string, Element>>;
+  children?: ReactNode;
 }) {
   const x = useSpring(0, SPRING);
   const y = useSpring(0, SPRING);
@@ -54,6 +58,11 @@ export function AgentCursor({
         return { x: left + r.width - 6, y: top + 6 };
       case "rest":
         return { x: left + r.width + 18, y: top + r.height * 0.25 };
+      case "map-region":
+        // Slightly below the centre of the shape's box, clear of the name label above it.
+        return { x: left + r.width * 0.5, y: top + r.height * 0.55 };
+      case "element":
+        return { x: left + r.width * (aim.target.fx ?? 0.3), y: top + r.height * (aim.target.fy ?? 0.6) };
     }
   }, [aim, containerRef, targets]);
 
@@ -134,6 +143,8 @@ export function AgentCursor({
             </AnimatePresence>
           </div>
         </motion.div>
+        {/* Outside the bobbing wrapper so chips stay still and easy to click. */}
+        {children && <div className="pointer-events-auto absolute left-7 top-[4.4rem] w-72">{children}</div>}
       </motion.div>
     </div>
   );

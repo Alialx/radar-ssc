@@ -44,6 +44,11 @@ next-env.d.ts
 # NASA downloads (offline scripts only; never committed)
 /data/raw/*
 !/data/raw/.gitkeep
+# ...but keep the acquisition manifests (one JSON line per downloaded file)
+!/data/raw/manifests/
+
+# Bulk context downloads stay local; their manifests (data/context/manifests/) are committed
+/data/context/*/files/
 
 # python
 __pycache__/
