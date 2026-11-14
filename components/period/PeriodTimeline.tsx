@@ -256,6 +256,7 @@ function QuickPills({ presets, period, onPick }: { presets: PeriodPreset[]; peri
             }`}
           >
             {preset.label}
+            {!preset.testable && <span className="sr-only"> (chart only, too short to test)</span>}
           </button>
         );
       })}

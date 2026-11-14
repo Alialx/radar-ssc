@@ -17,7 +17,7 @@ import { variableColor } from "@/components/variable/variableColors";
 import { MIN_VALID_MONTHS, type MonthlyValue } from "@/lib/analysis";
 import { contextFor } from "@/lib/context";
 import type { Period } from "@/lib/evidence/schema";
-import { coverageOf, formatPeriod, isTestable, parsePeriod, periodPresets } from "@/lib/explore/period";
+import { coverageOf, formatPeriod, isTestable, isViewable, parsePeriod, periodPresets } from "@/lib/explore/period";
 import { analysisUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
 import { buildQuestions, missingMonthsIn, rangeComment } from "@/lib/period/questions";
 import { AgentQuestionList, CursorChips, useAgentTour } from "./AgentQuestions";
@@ -47,6 +47,7 @@ export function PeriodSetupView({ heading, variable, regionId, units, gridCellCo
   const presets = useMemo(() => periodPresets(availability, record), [availability, record]);
   const coverage = coverageOf(availability, period);
   const testable = isTestable(coverage);
+  const viewable = isViewable(coverage);
   const context = contextFor(variable.id, regionId, period);
   const word = variable.label.toLowerCase();
   const questions = buildQuestions({ variableWord: word, record, period, coverage, missingMonths: missingMonthsIn(availability, period), context });
@@ -127,17 +128,24 @@ export function PeriodSetupView({ heading, variable, regionId, units, gridCellCo
           Selected: <span className="font-mono text-ink">{formatPeriod(period)}</span> · {units}
         </p>
         <div className="flex flex-col items-stretch gap-1 sm:items-end">
-          {testable ? (
-            <Link href={analysisUrl(variable.id, regionId, period)} className={buttonClasses("primary", "rounded-full px-6")}>
-              Run analysis <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+          {viewable ? (
+            <>
+              <Link href={analysisUrl(variable.id, regionId, period)} className={buttonClasses("primary", "rounded-full px-6")}>
+                {testable ? "Run analysis" : "View months"} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              {!testable && (
+                <p className="text-xs text-muted">
+                  Under {MIN_VALID_MONTHS / 12} years: the chart shows, but no trend test is run.
+                </p>
+              )}
+            </>
           ) : (
             <>
               <button type="button" disabled aria-describedby="run-disabled-reason" className={buttonClasses("primary", "rounded-full px-6")}>
                 Run analysis <ArrowRight className="size-4" aria-hidden="true" />
               </button>
               <p id="run-disabled-reason" className="text-xs text-muted">
-                Needs at least {MIN_VALID_MONTHS / 12} years of valid months.
+                No valid months in this range.
               </p>
             </>
           )}

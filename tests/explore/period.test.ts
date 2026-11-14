@@ -33,11 +33,12 @@ describe("coverage and presets", () => {
     expect(cov.missing).toBe(288 - 196);
   });
 
-  it("offers only presets long enough to test, always including the full record", () => {
+  it("offers testable year windows, then short monthly windows flagged as not testable", () => {
     const presets = periodPresets(series, record);
     expect(presets[0]).toMatchObject({ id: "full", period: record });
-    for (const p of presets) expect(isTestable(p.coverage)).toBe(true);
-    expect(presets.map((p) => p.id)).toEqual(["full", "last-20", "last-15", "last-10"]);
+    expect(presets.map((p) => p.id)).toEqual(["full", "last-20", "last-15", "last-10", "last-60m", "last-24m", "last-12m", "last-6m"]);
+    for (const p of presets) expect(p.testable).toBe(isTestable(p.coverage));
+    expect(presets.find((p) => p.id === "last-6m")).toMatchObject({ period: { start: "2024-07", end: "2024-12" }, testable: false });
   });
 
   it("drops a trailing window that falls below the minimum record once gaps are counted", () => {
