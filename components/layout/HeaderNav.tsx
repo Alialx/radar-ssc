@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/explore", label: "Explore", match: (p: string) => p.startsWith("/explore") || p.startsWith("/compare") },
   { href: "/methods", label: "Methods", match: (p: string) => p.startsWith("/methods") },
+  { href: "/about", label: "About", match: (p: string) => p.startsWith("/about") },
 ];
 
 /** Static links; `pathname` is null in the prerendered fallback (no active state yet). */
