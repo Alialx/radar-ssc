@@ -59,7 +59,7 @@ describe("validateInvestigationState", () => {
   it.each([
     [{ ...valid, variableId: "no2" }, "Unknown variable."],
     [{ ...valid, regionId: "atlantis" }, "Unknown region."],
-    [{ ...valid, regionId: "perlis" }, "This region has no data for the variable yet."],
+    [{ ...valid, variableId: "air-temperature" }, "This region has no data for the variable yet."],
     [{ ...valid, variableId: "soil-moisture" }, "This region has no data for the variable yet."],
     [{ ...valid, from: "1990-01" }, "The period is outside the valid record."],
     [{ ...valid, from: "2020-12", to: "2005-01" }, "The period is outside the valid record."],

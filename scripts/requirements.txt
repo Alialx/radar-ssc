@@ -1,0 +1,12 @@
+# Offline data pipeline (scripts/). Never deployed.
+# Setup: python -m venv .venv && .venv/Scripts/pip install -r scripts/requirements.txt
+earthaccess>=0.12
+xarray>=2024.6
+h5netcdf>=1.3
+h5py>=3.11
+numpy>=1.26
+pandas>=2.2
+shapely>=2.0
+scipy>=1.13
+pymannkendall>=1.4
+pytest>=8.0

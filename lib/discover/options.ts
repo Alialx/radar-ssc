@@ -33,12 +33,12 @@ const COLOR_CLASS: Record<string, string> = {
 
 /** Featured states and their Fluent Emoji (MIT, public/emoji/). */
 export const FEATURED_STATES: { id: string; emoji: string }[] = [
+  { id: "sarawak", emoji: "parrot" }, // suggested region: first everywhere
   { id: "pahang", emoji: "herb" },
   { id: "terengganu", emoji: "turtle" },
   { id: "selangor", emoji: "cityscape" },
   { id: "kelantan", emoji: "kite" },
   { id: "sabah", emoji: "mountain" },
-  { id: "sarawak", emoji: "parrot" },
   { id: "johor", emoji: "bridge-at-night" },
   { id: "penang", emoji: "steaming-bowl" },
 ];

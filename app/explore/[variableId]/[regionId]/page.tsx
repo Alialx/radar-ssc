@@ -13,6 +13,7 @@ import {
   isSelectable,
   loadSeries,
   readinessFor,
+  SUGGESTED_REGION_ID,
   variableStatus,
 } from "@/lib/catalogue";
 
@@ -52,7 +53,9 @@ async function Explorer({ params }: Pick<PageProps<"/explore/[variableId]/[regio
       variables={catalogue.variables.map((v) => ({ id: v.id, label: v.label, selectable: isSelectable(variableStatus(v).readiness) }))}
       product={product}
       region={{ id: region.id, name: region.name, subtitle: region.subtitle }}
-      regions={catalogue.regions.map((r) => ({ id: r.id, name: r.name, selectable: isSelectable(statuses[r.id]) }))}
+      regions={[...catalogue.regions]
+        .sort((a, b) => Number(b.id === SUGGESTED_REGION_ID) - Number(a.id === SUGGESTED_REGION_ID))
+        .map((r) => ({ id: r.id, name: r.id === SUGGESTED_REGION_ID ? `${r.name} (suggested)` : r.name, selectable: isSelectable(statuses[r.id]) }))}
       statuses={statuses}
       readiness={{ ...entry, validPeriod: entry.validPeriod }}
       series={loadSeries(entry)}

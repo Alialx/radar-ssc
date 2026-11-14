@@ -1,9 +1,10 @@
 /**
  * The catalogue the app reads: supported variables, regions and readiness.
- * Until Milestone 2 writes data/catalogue.json this is the illustrative
- * Malaysia fixture (isFixture: true), and every screen says so.
+ * data/catalogue.json and the series files are generated from NASA IMERG V07
+ * by scripts/imerg/aggregate.py (isFixture: false). The illustrative fixture
+ * (data/fixtures/) is kept for schema tests only.
  */
-import catalogueJson from "@/data/fixtures/catalogue.malaysia.fixture.json";
+import catalogueJson from "@/data/catalogue.json";
 import type { MonthlyValue } from "@/lib/analysis";
 import {
   CatalogueSchema,
@@ -15,11 +16,16 @@ import {
   type Variable,
 } from "@/lib/evidence/schema";
 import { fixtureSeries, isFixtureSeriesPath } from "./fixtureSeries";
+import { SERIES_FILES } from "./series.generated";
+import { SeriesFileSchema } from "./seriesFile";
 
 export const catalogue = CatalogueSchema.parse(catalogueJson);
 export const isFixture = catalogue.isFixture;
 
 export const NOT_PROCESSED = "Not processed yet: no verified series for this region.";
+
+/** Shown first, with a "Suggested" tag, wherever the app lists regions (decided 2026-11-14). */
+export const SUGGESTED_REGION_ID = "sarawak";
 
 export function getVariable(id: string): Variable | undefined {
   return catalogue.variables.find((v) => v.id === id);
@@ -71,7 +77,13 @@ export function loadSeries(entry: RegionVariableReadiness): MonthlyValue[] {
   if (isFixtureSeriesPath(entry.seriesPath)) {
     return fixtureSeries(entry.seriesPath, entry.validPeriod.start, entry.validPeriod.end);
   }
-  throw new Error(`Series loading for "${entry.seriesPath}" arrives with Milestone 2`);
+  const raw = SERIES_FILES[entry.seriesPath];
+  if (raw === undefined) throw new Error(`No series file "${entry.seriesPath}" (rerun scripts/imerg/aggregate.py)`);
+  const file = SeriesFileSchema.parse(raw);
+  if (file.regionId !== entry.regionId || file.variableId !== entry.variableId) {
+    throw new Error(`${entry.seriesPath} belongs to ${file.regionId}/${file.variableId}`);
+  }
+  return file.series;
 }
 
 /** Region + variable pairs that can be analysed, for static generation. */

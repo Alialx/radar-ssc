@@ -15,11 +15,14 @@ export interface RegionOption {
   id: string;
   name: string;
   subtitle?: string;
+  /** The suggested starting region: listed first with a "Suggested" tag. */
+  suggested?: boolean;
   landmass: "peninsular" | "borneo";
   readiness: Readiness;
   reason?: string;
   gridCellCount?: number;
   validPeriod?: Period;
+  /** Month availability only (value 1 = valid, null = missing), for the coverage check. */
   series?: MonthlyValue[];
 }
 
@@ -55,7 +58,12 @@ export function RegionPicker({
   const visible = regions
     .filter((r) => scope === "all" || r.landmass === scope)
     .filter((r) => r.name.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(a.readiness === "coming_soon") - Number(b.readiness === "coming_soon") || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.suggested)) - Number(Boolean(a.suggested)) ||
+        Number(a.readiness === "coming_soon") - Number(b.readiness === "coming_soon") ||
+        a.name.localeCompare(b.name),
+    );
 
   const choose = (id: string) => {
     const region = regions.find((r) => r.id === id);
@@ -131,7 +139,12 @@ export function RegionPicker({
                       <span className="block text-xs text-muted">{selectable ? region.subtitle : region.reason}</span>
                     </span>
                   </span>
-                  <ReadinessBadge readiness={region.readiness} />
+                  <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center">
+                    {region.suggested && (
+                      <span className="rounded-full bg-selected px-2.5 py-1 text-xs font-medium text-white">Suggested</span>
+                    )}
+                    <ReadinessBadge readiness={region.readiness} />
+                  </span>
                 </button>
               </li>
             );

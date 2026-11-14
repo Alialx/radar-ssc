@@ -4,7 +4,7 @@ import { advance, aimFor, initialCycle, isRestStop, REST_EVERY, type CycleState 
 import { discoverOptions, FEATURED_STATES } from "@/lib/discover/options";
 
 const counts = { variables: 4, states: 8 };
-const words = { variables: ["rainfall", "haze", "moisture", "temperature"], states: ["Pahang", "Terengganu", "Selangor", "Kelantan", "Sabah", "Sarawak", "Johor", "Penang"] };
+const words = { variables: ["rainfall", "haze", "moisture", "temperature"], states: ["Sarawak", "Pahang", "Terengganu", "Selangor", "Kelantan", "Sabah", "Johor", "Penang"] };
 
 function run(stops: number): { cycle: CycleState; changes: (string | null)[] } {
   let cycle = initialCycle;
@@ -36,7 +36,7 @@ describe("discovery cycle", () => {
   it("aims at the element that is about to change, alternating headline and row", () => {
     expect(aimFor(initialCycle, words)).toEqual({ target: { kind: "variable-word" }, tooltip: "Checking haze data…" });
     const afterOne = advance(initialCycle, counts).next;
-    expect(aimFor(afterOne, words)).toEqual({ target: { kind: "state-word" }, tooltip: "Looking at Terengganu…" });
+    expect(aimFor(afterOne, words)).toEqual({ target: { kind: "state-word" }, tooltip: "Looking at Pahang…" });
     const afterTwo = advance(afterOne, counts).next;
     expect(aimFor(afterTwo, words).target).toEqual({ kind: "chip", index: 2 });
     const afterThree = advance(afterTwo, counts).next;
@@ -62,9 +62,10 @@ describe("landing options", () => {
   });
 
   it("has the eight featured states with self-hosted emoji files", () => {
-    expect(states.map((s) => s.name)).toEqual(["Pahang", "Terengganu", "Selangor", "Kelantan", "Sabah", "Sarawak", "Johor", "Penang"]);
+    expect(states.map((s) => s.name)).toEqual(["Sarawak", "Pahang", "Terengganu", "Selangor", "Kelantan", "Sabah", "Johor", "Penang"]);
     for (const s of states) expect(existsSync(`public${s.emojiSrc}`), s.emojiSrc).toBe(true);
-    expect(states.filter((s) => s.ready).map((s) => s.id)).toEqual(["pahang", "terengganu", "selangor"]);
+    // All featured states have processed IMERG rainfall (Ready or Limited).
+    expect(states.every((s) => s.ready)).toBe(true);
     expect(FEATURED_STATES).toHaveLength(8);
   });
 });
