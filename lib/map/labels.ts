@@ -12,7 +12,7 @@ export interface MapLabel {
 }
 
 export const MAP_LABELS: MapLabel[] = [
-  { text: "THAILAND", lat: 7.9, lon: 100.4, kind: "country", minZoom: 0 },
+  { text: "THAILAND", lat: 7.35, lon: 100.75, kind: "country", minZoom: 0 },
   { text: "INDONESIA", lat: 0.4, lon: 101.6, kind: "country", minZoom: 0 },
   { text: "INDONESIA", lat: 0.2, lon: 114.2, kind: "country", minZoom: 0 },
   { text: "BRUNEI", lat: 4.45, lon: 114.6, kind: "country", minZoom: 6.5 },
