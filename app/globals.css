@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+ * Radar design tokens (CLAUDE.md section 5).
+ * Black / white / grey carry the interface; the accents are reserved for
+ * selection, comparison and small status cues, always paired with text.
+ */
+@theme {
+  /* Neutrals */
+  --color-ink: #000000; /* text, icons, primary buttons */
+  --color-canvas: #fbfcfd; /* page background (near-white, as in mockups) */
+  --color-surface: #ffffff; /* cards */
+  --color-muted: #5b6472; /* secondary text — 6:1 on white */
+  --color-subtle: #8a93a0; /* non-text metadata, icons */
+  --color-line: #e7e9ee; /* separators, card borders, gridlines */
+  --color-line-strong: #d3d7de;
+  --color-wash: #f4f5f7; /* quiet fills: chips, inactive controls */
+
+  /* Accents */
+  --color-selected: #4164ff; /* selected region, active control, primary series */
+  --color-compare: #fe6237; /* comparison series */
+  --color-neighbor: #7cc3ff; /* neighboring regions, secondary cues */
+  --color-tint: #d7f2fa; /* map water, confidence band — never a full-screen fill */
+  --color-warn: #ffb62e; /* limited coverage / warning marker — always with a label */
+
+  /* Type */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Visible focus for every keyboard-operable control. */
+  :focus-visible {
+    outline: 2px solid var(--color-selected);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

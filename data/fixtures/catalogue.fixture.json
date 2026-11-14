@@ -1,0 +1,77 @@
+{
+  "_note": "Illustrative — not real data. Schema test fixture only; no value here describes a real product, region or readiness check.",
+  "dataVersion": "fixture-0",
+  "isFixture": true,
+  "products": [
+    {
+      "id": "fixture-product",
+      "provider": "Fixture provider (illustrative)",
+      "name": "Illustrative monthly product — not real data",
+      "collection": "FIXTURE_MONTHLY",
+      "version": "F0",
+      "sourceUrl": "https://example.org/fixture-product",
+      "accessedAt": "2026-01-01",
+      "measurementType": "satellite_estimate",
+      "spatialResolution": "0.1°",
+      "cadence": "monthly",
+      "sourceUnits": "mm/hr",
+      "displayUnits": "mm/month",
+      "unitConversion": "mean rate (mm/hr) × hours in the month",
+      "recordStart": "2001-01",
+      "recordEnd": "2020-12",
+      "caveats": ["Illustrative fixture caveat."],
+      "citationId": "fixture-product"
+    }
+  ],
+  "variables": [
+    {
+      "id": "fixture-variable",
+      "label": "Illustrative variable",
+      "taglineWord": "illustrative",
+      "productId": "fixture-product",
+      "suggestedQuestion": "Has the illustrative variable changed over the record?"
+    }
+  ],
+  "countries": [
+    { "id": "fixture-country", "name": "Fixture Country", "readiness": "ready" },
+    { "id": "fixture-elsewhere", "name": "Fixture Elsewhere", "readiness": "coming_soon", "reason": "Illustrative reason: not processed." }
+  ],
+  "regions": [
+    { "id": "fixture-a", "name": "Fixture Region A", "countryId": "fixture-country", "geometryRef": "fixture#a", "neighbors": ["fixture-b"] },
+    { "id": "fixture-b", "name": "Fixture Region B", "countryId": "fixture-country", "geometryRef": "fixture#b", "neighbors": ["fixture-a", "fixture-c"] },
+    { "id": "fixture-c", "name": "Fixture Region C", "countryId": "fixture-country", "geometryRef": "fixture#c", "neighbors": ["fixture-b"] }
+  ],
+  "readiness": [
+    {
+      "regionId": "fixture-a",
+      "variableId": "fixture-variable",
+      "productId": "fixture-product",
+      "readiness": "ready",
+      "gridCellCount": 40,
+      "validMonthFraction": 1,
+      "validPeriod": { "start": "2001-01", "end": "2020-12" },
+      "seriesPath": "fixtures/series-a.json"
+    },
+    {
+      "regionId": "fixture-b",
+      "variableId": "fixture-variable",
+      "productId": "fixture-product",
+      "readiness": "limited",
+      "reason": "Illustrative reason: fewer than 20 grid cells.",
+      "gridCellCount": 12,
+      "validMonthFraction": 0.95,
+      "validPeriod": { "start": "2001-01", "end": "2020-12" },
+      "seriesPath": "fixtures/series-b.json"
+    },
+    {
+      "regionId": "fixture-c",
+      "variableId": "fixture-variable",
+      "productId": "fixture-product",
+      "readiness": "coming_soon",
+      "reason": "Illustrative reason: regional aggregation not yet validated."
+    }
+  ],
+  "citations": [
+    { "id": "fixture-product", "label": "Illustrative product citation — not real", "url": "https://example.org/fixture-product" }
+  ]
+}
