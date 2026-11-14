@@ -1,0 +1,106 @@
+# Radar data acquisition configuration (offline only; never deployed).
+# Edit dates, areas, products and output folders here, not in the code.
+# Paths are relative to the repository root.
+
+[study]
+start = "2001-01-01"
+end = "2024-12-31"
+
+# Malaysia AOI: bounding box of the geoBoundaries gbOpen MYS ADM1 union
+# (data/raw/boundaries/geoBoundaries-MYS-ADM1.geojson; ODbL 1.0; EPSG:4326),
+# bounds 99.6405, 0.8538, 119.2691, 7.3628, rounded outward to 0.1°.
+[areas.malaysia]
+west = 99.6
+south = 0.8
+east = 119.3
+north = 7.4
+crs = "EPSG:4326"
+source = "geoBoundaries gbOpen MYS ADM1 (MYS-ADM1-15666254), union bounds rounded outward to 0.1 degree"
+
+# Fire-source context only (FIRMS). Sumatra and Kalimantan peatland fires are the
+# documented origin of Malaysia's transboundary haze episodes, so fire
+# detections there are relevant context. Kept in separate files; never merged
+# into the Malaysia AOI.
+[areas.haze_source_region]
+west = 95.0
+south = -6.0
+east = 120.0
+north = 8.0
+crs = "EPSG:4326"
+source = "Analyst-defined rectangle covering Sumatra, Kalimantan and Malaysia (fire context only)"
+
+[http]
+max_workers = 4          # bounded concurrency
+retries = 5              # per request, exponential backoff
+backoff_seconds = 2.0
+timeout_seconds = 300
+
+# ---------- primary observations (data/raw) ----------
+
+[sources.maiac]
+role = "primary"
+product = "MCD19A2"
+version = "061"
+doi = "10.5067/MODIS/MCD19A2.061"
+provider = "NASA LP DAAC (LPCLOUD)"
+landing = "https://www.earthdata.nasa.gov/data/catalog/lpcloud-mcd19a2-061"
+user_guide = "https://lpdaac.usgs.gov/documents/1500/MCD19_User_Guide_V61.pdf"
+area = "malaysia"
+tiles = ["h27v08", "h28v08", "h29v08"]   # MODIS sinusoidal tiles intersecting the AOI (from CMR)
+fields = ["Optical_Depth_055", "Optical_Depth_047", "AOD_QA", "AOD_Uncertainty"]
+out_dir = "data/raw/maiac-mcd19a2"
+manifest = "data/raw/manifests/maiac-mcd19a2.jsonl"
+access = "NASA Earthdata login; NASA data are free and open (no restrictions on reuse; cite the DOI)"
+
+[sources.aeronet]
+role = "primary"
+product = "AERONET Version 3 Direct Sun AOD, Level 2.0"
+site = "USM_Penang"
+endpoint = "https://aeronet.gsfc.nasa.gov/cgi-bin/print_web_data_v3"
+site_list = "https://aeronet.gsfc.nasa.gov/aeronet_locations_v3.txt"
+# AVG=10: all points (individual observations); AVG=20: daily averages (also an AERONET product).
+averages = { all_points = 10, daily = 20 }
+out_dir = "data/raw/aeronet"
+manifest = "data/raw/manifests/aeronet.jsonl"
+access = "Public; AERONET data policy asks users to acknowledge the site PI and the AERONET project"
+
+# ---------- context (data/context) ----------
+
+[sources.imerg_daily]
+role = "context"
+product = "GPM_3IMERGDF"
+version = "07"
+doi = "10.5067/GPM/IMERGDF/DAY/07"
+provider = "NASA GES DISC"
+opendap_base = "https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/GPM_3IMERGDF.07"
+# Server-side OPeNDAP subset: all native per-day fields over this window (cell centres).
+window = { west = 98.0, south = -0.5, east = 121.1, north = 8.6 }
+fields = ["precipitation", "precipitation_cnt", "precipitation_cnt_cond", "MWprecipitation", "MWprecipitation_cnt",
+          "MWprecipitation_cnt_cond", "randomError", "randomError_cnt", "probabilityLiquidPrecipitation"]
+out_dir = "data/context/imerg-daily/files"
+manifest = "data/context/manifests/imerg-daily.jsonl"
+access = "NASA Earthdata login (GES DISC app authorised); NASA data are free and open (cite the DOI)"
+
+[sources.firms]
+role = "context"
+endpoint = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+availability = "https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv"
+# Standard (science-quality) archives only; never near-real-time.
+products = ["MODIS_SP", "VIIRS_SNPP_SP", "VIIRS_NOAA20_SP"]
+areas = ["malaysia", "haze_source_region"]
+day_range = 5            # days per request
+min_seconds_between_requests = 0.5
+key_env = "FIRMS_MAP_KEY"
+out_dir = "data/context/firms/files"
+manifest = "data/context/manifests/firms.jsonl"
+access = "Free MAP_KEY required (https://firms.modaps.eosdis.nasa.gov/api/map_key/); NASA FIRMS data are free and open"
+
+[sources.apims]
+role = "context"
+product = "Annual minimum and maximum Air Pollutant Index for selected stations, Malaysia (1998-2020)"
+url = "https://archive.data.gov.my/data/dataset/8a9457c9-dc75-4c99-afd9-d4b6ce4cb0f0/resource/3e2f51e7-518b-47f5-ade3-4956589280ab/download/_202307310509150_1998-2020-annual-maximum-and-minimum-air-pollutant-index-for-selected-stations-.csv"
+landing = "https://archive.data.gov.my/data/en_US/dataset/annual-minimum-and-maximum-air-pollutant-index-for-selected-stations-malaysia"
+publisher = "Department of Environment Malaysia (DOE) via data.gov.my archive"
+out_dir = "data/context/apims/files"
+manifest = "data/context/manifests/apims.jsonl"
+access = "Malaysian open data portal; licence shown on the landing page (record it before redistribution)"
