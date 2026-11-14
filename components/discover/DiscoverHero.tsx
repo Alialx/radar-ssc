@@ -15,13 +15,12 @@ export function DiscoverHero({ variables, states }: { variables: DiscoverVariabl
   const words = useMemo(() => ({ variables: variables.map((v) => v.word), states: states.map((s) => s.name) }), [variables, states]);
   const { cycle, shown, aim, clicks, reduced, pin, nextState, registerTarget, targets } = useDiscoveryCycle(words);
   const containerRef = useRef<HTMLDivElement>(null);
-  const active = variables[shown.variable];
 
   return (
     // Fills the viewport below the 4rem header and centres the hero vertically.
     <div
       ref={containerRef}
-      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-20"
+      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] w-full min-w-0 max-w-6xl flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-20"
     >
         <DiscoveryTagline
           variables={variables}

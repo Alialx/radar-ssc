@@ -106,7 +106,7 @@ export function DiscoveryTagline({
       </span>
 
       {/* Invisible copies of every option, measured to size the slots. */}
-      <span aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap">
+      <span aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 w-0 overflow-hidden whitespace-nowrap">
         {variables.map((v, i) => (
           <span key={v.id} ref={(el) => void (variableMeasures.current[i] = el)} className="inline-block">
             {v.word}

@@ -9,7 +9,7 @@ const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["lati
 export default function DiscoverPage() {
   const { variables, states } = discoverOptions();
   return (
-    <section className={`${interTight.variable} -mx-4 -mb-16 -mt-6 sm:-mx-6 lg:-mx-10 lg:-mt-10`}>
+    <section className={`${interTight.variable} -mx-4 -mb-16 -mt-6 overflow-x-clip sm:-mx-6 lg:-mx-10 lg:-mt-10`}>
       <DiscoverHero variables={variables} states={states} />
     </section>
   );
