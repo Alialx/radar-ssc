@@ -67,6 +67,8 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 
 A decorative "Radar agent" cursor glides to whatever is about to change.
 
+**Below the hero: "Get to know Radar Agent"** (`components/discover/RadarAgentSection.tsx`, added 2026-11-15). Neutral greys only. A floating "Radar Agent" pill holding the hero's agent cursor (`PointerSvg` from `AgentCursor.tsx`, gently swaying) with eight example questions drifting around it on two depth layers (illustrative, not buttons; an sr-only list carries them for screen readers), then the tagline "From questions to insights, Radar guides every step of your investigation." Continuous motion is CSS keyframes in `app/globals.css` (transform/opacity only; hover effects via `:has()`, no re-renders); `motion` runs only the one-time scroll-in entrance. The hero is `100dvh − 12rem` tall so this section's heading peeks above the fold as a cue to scroll. The scattered layout applies from 1024 px; below that a compact layout shows six phrases with smaller drift.
+
 Rules:
 - **The words come from the catalogue** (`taglineWord`, `shortLabel`), and options that are not Ready show "Soon".
 - Clicking a chip or state pins it and pauses cycling for 8 s; cycling also stops while the tab is hidden.
@@ -82,11 +84,11 @@ Rules:
 
 **Screen 5 — Trend explorer (step 4).** Restyled 2026-11-14: series in the variable colour, black trend line, CI band in the variable tint, cards "How fast is it changing?" / "Is the change real?" / "How complete is the data?" with one plain sentence each (`lib/explore/format.ts`) and the method in grey, sidebar map is `MalaysiaMap mode="context"`. Layout follows the NO₂ reference: control bar (variable, region, period, aggregation, Update analysis) above the chart; map card on the right; full-width "Local context & next steps" panel below. Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
 
-**Screen 6 — Comparison.** Matched variable, product, period, units and aggregation. Overlay chart (blue vs orange) with shared axis. Each region's trend reported, plus the difference test (section 8). Both regions highlighted and labeled on the map. Each region and product cited.
+**Screen 6 — Comparison (built 2026-11-15, `/compare?variable=&a=&b=&from=&to=`, `components/compare/`, `lib/compare/`).** At most two regions: region 1 plus an optional region 2 (chips for region 1's neighbours, the Region 2 menu, or a click on the map). Matched variable, product, period, units and aggregation; the period is clipped to the record both share. Overlay chart (blue `selected` vs orange `compare`) with a shared axis, each region's trend line, and a "Difference" view of the A − B anomaly series the test runs on. The three cards are **toggles** (How fast / Is it real / How complete): one question at a time, both regions side by side, then what the pair shows together (rate gap with CIs, the difference test, months in both + size note). The **agent cursor walks through each card** (A → B → together) with sentences from `lib/compare/walkthrough.ts` (computed values only, no AI); hovering the bubble pauses it, "Hide guide" turns it off, and the numbered step chips plus a live text line give the same walkthrough to keyboard, screen-reader and mobile users. Both regions highlighted and labeled on the map. Product, boundaries and caveats cited. **Save and Share work for comparisons too (2026-11-15):** a comparison is an investigation with an optional `compareRegionId` (migration 0003), validated with the same compatibility check, reopened at `/compare`, and summarised on cards by its difference test. Its summary image (`lib/share/comparisonCard.ts` + `drawComparisonCard.ts`, 1200 × 1500 PNG) leads with the difference-test verdict, then one panel per region (rate, own verdict, coverage), the gap / difference test / months-in-both boxes, an overlay chart with both trend lines, one caveat line per flagged region plus the size note, and the source, method, link and not-a-cause footer.
 
 **Screen 7 — Next actions.** Allow-listed chips computed by code: Compare with [neighbor], Try another period, Inspect seasonal pattern, Switch to annual view. Each chip appears only when its data path is verified. No free-text question box.
 
-**Screen 8 — Save / share.** The analysis URL encodes variable, region and period, and **Copy link** works for guests. Signed-in users can **Save** (title + URL state only, never numbers) and get a public link `/i/<shareId>` that anyone can open; `/investigations` lists, renames and deletes saves. Sign-in (`/sign-in`) is Google (OAuth via Supabase, return route `/auth/callback`) or email + password with no confirmation email.
+**Screen 8 — Save / share (revised 2026-11-15).** Result actions are **Share** and **Save**. Share opens a modal (`components/share/ShareDialog.tsx`) with a preview of the summary image (the exact PNG that downloads, drawn on a canvas by `lib/share/drawSummaryCard.ts` from `lib/share/summaryCard.ts`, values copied from the analysis result only) and two choices: **Share to Community** (needs an account; explicit confirmation of public visibility; a separate `community_posts` row, never a change to a saved investigation) and **Download summary image** (works for guests), plus a small "Copy link to this analysis". Save (title + URL state only, never numbers) stays private. `/investigations` shows the user's saved investigations and Community posts as cards with the recomputed verdict; `/community` lists published posts (no filters yet; the feed query takes an options object for them later). Private `/i/<shareId>` links still work. Sign-in (`/sign-in`) is Google (OAuth via Supabase, return route `/auth/callback`) or email + password with no confirmation email. Setup and security model: `docs/accounts.md` (run migrations 0001, 0002 and 0003).
 
 ---
 
@@ -352,9 +354,9 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 - [ ] Next-action chips from code; shown after the reading.
 
 **Milestone 5 — Comparison**
-- [ ] Compatibility check; disabled state with reason.
-- [ ] Overlay chart and dual map highlight.
-- [ ] Per-region trends and difference-series test.
+- [x] Compatibility check; disabled state with reason. (`lib/compare/compatibility.ts`, tested; same region twice falls back to "Pick a second region".)
+- [ ] Overlay chart and dual map highlight. (Built and server-rendered for rainfall and haze; needs a real-browser pass of hover, the chart toggle and the agent cursor walkthrough.)
+- [x] Per-region trends and difference-series test. (`lib/compare/compare.ts` + walkthrough wording tests, incl. "never says the trends differ unless the difference test is significant".)
 
 **Milestone 6 — Quality and launch**
 - [ ] Accessibility and mobile checks.
@@ -365,7 +367,7 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 
 **Variables added early:** Haze (MAIAC AOD) imported 2026-11-15 with converter tests; analysis cards show low-coverage months and the Limited reason.
 
-**Stretch:** shareable URL state → more variables → accounts. (URL state, save, share links and accounts are built; they need a Supabase project to be live, see `docs/accounts.md`.)
+**Stretch:** shareable URL state → more variables → accounts. (URL state, save, share links, accounts, the Community page and the summary images are built, for single regions and comparisons; accounts and Community need a Supabase project with migrations 0001–0003, see `docs/accounts.md`.)
 **Never cut:** real data provenance, valid calculations, the chart, citations, a working guest demo.
 
 ---
