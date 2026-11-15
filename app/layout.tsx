@@ -7,7 +7,7 @@ const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 const dmMono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: { default: "Radar — Explore Earth science trends", template: "%s · Radar" },
+  title: { default: "Radar", template: "%s · Radar" },
   description: "Choose a place. Explore an Earth science signal. See what the evidence shows.",
 };
 

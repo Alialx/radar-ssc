@@ -36,18 +36,22 @@ export function StatCards({
 }) {
   const tested = result.status === "ok" && result.slopePerYear !== undefined && result.pValue !== undefined;
   const verdict = VERDICT_PLAIN[result.verdict];
-  const direction = result.verdict === "significant_increase" ? "up" : result.verdict === "significant_decrease" ? "down" : "flat";
   const card = { color, headingClassName };
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <StatCard {...card} icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="How fast is it changing?">
-        {tested ? (
+      <StatCard {...card} icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="How fast is it changing?" value={
+        tested ? (
+          <p className="font-mono text-2xl font-medium tracking-tight">
+            {formatSigned(perDecade(result.slopePerYear!), unitDigits(units))}
+            <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted">No rate: {result.reason}</p>
+        )
+      }>
+        {tested && (
           <>
-            <p className="font-mono text-2xl font-medium tracking-tight">
-              {formatSigned(perDecade(result.slopePerYear!), unitDigits(units))}
-              <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units} / decade</span>
-            </p>
             <p className="mt-2 text-sm">{rateSentence(result, units)}</p>
             <Method>
               Sen&apos;s slope on deseasonalized anomalies
@@ -59,18 +63,12 @@ export function StatCards({
               )}
             </Method>
           </>
-        ) : (
-          <p className="text-sm text-muted">No rate: {result.reason}</p>
         )}
       </StatCard>
 
-      <StatCard {...card} icon={<ShieldIcon />} title="Is the change real?">
-        <p className="flex items-center gap-2 text-xl font-bold">
-          <span aria-hidden="true" className="font-mono text-base text-muted">
-            {direction === "up" ? "▲" : direction === "down" ? "▼" : "◆"}
-          </span>
-          {verdict.label}
-        </p>
+      <StatCard {...card} icon={<ShieldIcon />} title="Is the change real?" value={
+        <p className="text-xl font-bold">{verdict.label}</p>
+      }>
         {verdict.note && <p className="mt-1 text-sm text-muted">{verdict.note}</p>}
         <p className="mt-2 text-sm">{tested ? significanceSentence(result) : result.reason}</p>
         {tested && (
@@ -80,12 +78,13 @@ export function StatCards({
         )}
       </StatCard>
 
-      <StatCard {...card} icon={<DatabaseIcon />} title="How complete is the data?">
+      <StatCard {...card} icon={<DatabaseIcon />} title="How complete is the data?" value={
         <p className="font-mono text-2xl font-medium tracking-tight">
           {result.coverage.valid}
           <span className="text-muted"> / {result.coverage.expected}</span>
-          <span className="ml-1.5 font-sans text-sm font-normal text-muted">{validMonthRule ? "months with data" : "months valid"}</span>
+          <span className="ml-1.5 font-sans text-sm font-normal text-muted">{validMonthRule ? "months with data" : ""}</span>
         </p>
+      }>
         <p className="mt-2 text-sm">
           {validMonthRule ? coverageSentence(result.coverage).replace("valid data", "a value") : coverageSentence(result.coverage)}
         </p>
@@ -126,23 +125,26 @@ function StatCard({
   title,
   color,
   headingClassName,
+  value,
   children,
 }: {
   icon: ReactNode;
   title: string;
   color: Pick<VariableColor, "fill" | "tint">;
   headingClassName: string;
+  value: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Card className="!p-5">
-      <div className="flex items-center gap-3">
+    <Card className="min-w-0 !p-5">
+      <h3 className={`${headingClassName} text-xl leading-snug`}>{title}</h3>
+      <div className="mt-4 flex items-center gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg" style={{ background: color.tint, color: color.fill }}>
           {icon}
         </span>
-        <h3 className={headingClassName}>{title}</h3>
+        <div className="min-w-0 flex-1 break-words">{value}</div>
       </div>
-      <div className="mt-4">{children}</div>
+      {children}
     </Card>
   );
 }
