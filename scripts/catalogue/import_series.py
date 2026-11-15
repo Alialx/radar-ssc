@@ -29,6 +29,8 @@ YM = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 PRODUCTS = {
     "maiac-aod-monthly": {
         "variableId": "haze",
+        # Months are never dropped for low spatial coverage (decided 2026-11-15); coverage is kept as validFraction.
+        "minValidFraction": None,
         "product": {
             "id": "maiac-aod-monthly",
             "provider": "NASA LP DAAC",
@@ -43,11 +45,14 @@ PRODUCTS = {
             "sourceUnits": "unitless (scaled integer, scale factor 0.001)",
             "displayUnits": "AOD",
             "unitConversion": "value × 0.001; monthly mean of clear-sky, best-quality 550 nm retrievals per pixel",
+            "aggregationMethod": "Mean of qualifying 1 km MAIAC retrievals over the state's pixels",
+            "validMonthRule": "No month is removed for low coverage. Each month records the share of the state's pixels with a retrieval; months under 80% are flagged, not dropped.",
             "caveats": [
-                "Aerosol optical depth measures haze in the whole air column, not the air people breathe at the surface.",
-                "Retrievals need clear sky: cloudy months, including the monsoon, have fewer observations and can be missing.",
-                "Thick smoke can be flagged as cloud, so the worst haze days may be under-represented.",
-                "Terra (from 2000) and Aqua (from 2002) are combined; the number of overpasses changes over the record.",
+                "Aerosol optical depth (AOD) measures aerosol loading in the whole atmospheric column, not ground-level PM2.5 or the air people breathe.",
+                "Cloud cover and retrieval gaps mean many months are sampled from only part of the state, or on few days; low-coverage months may not represent the whole state and should be interpreted cautiously.",
+                "NASA notes an AOD dip in MAIAC data for January–May 2022 (a product caveat, not corrected here).",
+                "Thick smoke can be screened out as cloud, so the haziest days may be under-represented.",
+                "Terra (from 2000) and Aqua (from mid-2002) are combined; the number of overpasses changes over the record.",
             ],
             "citationId": "maiac-aod-monthly",
         },
@@ -75,7 +80,7 @@ def months_between(start: str, end: str) -> list[str]:
     return out
 
 
-def check_file(doc: dict, product_id: str, variable_id: str, region_ids: set[str], name: str) -> None:
+def check_file(doc: dict, product_id: str, variable_id: str, region_ids: set[str], name: str, min_valid: float | None = VALID_AREA) -> None:
     def fail(msg: str) -> None:
         raise ImportError_(f"{name}: {msg}")
 
@@ -106,8 +111,8 @@ def check_file(doc: dict, product_id: str, variable_id: str, region_ids: set[str
             fail(f"{p['date']}: value must be a number or null")
         if f is not None and not 0 <= f <= 1:
             fail(f"{p['date']}: validFraction outside 0..1")
-        if v is not None and f is not None and f < VALID_AREA:
-            fail(f"{p['date']}: value present but validFraction {f} < {VALID_AREA}")
+        if min_valid is not None and v is not None and f is not None and f < min_valid:
+            fail(f"{p['date']}: value present but validFraction {f} < {min_valid}")
 
 
 def import_product(product_id: str, root: Path = ROOT) -> dict:
@@ -126,7 +131,7 @@ def import_product(product_id: str, root: Path = ROOT) -> dict:
     docs = []
     for f in files:
         doc = json.loads(f.read_text(encoding="utf-8"))
-        check_file(doc, product_id, variable_id, set(region_order), f.name)
+        check_file(doc, product_id, variable_id, set(region_order), f.name, spec.get("minValidFraction", VALID_AREA))
         docs.append(doc)
     docs.sort(key=lambda d: region_order[d["regionId"]])
 
@@ -141,6 +146,7 @@ def import_product(product_id: str, root: Path = ROOT) -> dict:
             "gridCellCount": d["gridCellCount"],
             "validMonthFraction": round(valid / len(d["series"]), 4),
             "validPeriod": d["period"],
+            **({"highCoverageMonthFraction": d["highCoverageMonthFraction"]} if "highCoverageMonthFraction" in d else {}),
             "seriesPath": f"series/{product_id}/{d['regionId']}.json",
         }
         if d.get("reason"):

@@ -59,10 +59,21 @@ def test_import_adds_haze_and_keeps_rainfall(tmp_path):
     (series_doc(gridCellCount=None), "gridCellCount"),
     (series_doc(regionId="atlantis"), "unknown regionId"),
     (series_doc(readiness="limited"), "needs a reason"),
-    (series_doc(series=[{"date": m, "value": 0.3, "validFraction": 0.5} for m in MONTHS]), "validFraction"),
     (series_doc(series=[{"date": m, "value": 0.3} for m in MONTHS[1:]]), "every month"),
 ])
 def test_refuses_bad_files(tmp_path, bad, message):
     root = make_repo(tmp_path, {"sarawak": bad})
     with pytest.raises(imp.ImportError_, match=message):
         imp.import_product("maiac-aod-monthly", root)
+
+
+def test_maiac_keeps_low_coverage_months(tmp_path):
+    low = series_doc(series=[{"date": m, "value": 0.3, "validFraction": 0.5, "obs": 0.7} for m in MONTHS])
+    root = make_repo(tmp_path, {"sarawak": low})
+    imp.import_product("maiac-aod-monthly", root)  # MAIAC sets minValidFraction None: no month is refused
+
+
+def test_default_rule_still_refuses_low_coverage_values():
+    low = series_doc(series=[{"date": m, "value": 0.3, "validFraction": 0.5} for m in MONTHS])
+    with pytest.raises(imp.ImportError_, match="validFraction"):
+        imp.check_file(low, "maiac-aod-monthly", "haze", {"sarawak"}, "sarawak.json")

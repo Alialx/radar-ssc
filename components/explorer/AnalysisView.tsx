@@ -8,7 +8,7 @@ import { analyze, type MonthlyValue } from "@/lib/analysis";
 import { contextFor } from "@/lib/context";
 import type { CatalogueProduct, Citation, Period, RegionVariableReadiness } from "@/lib/evidence/schema";
 import { plainSummary } from "@/lib/explore/format";
-import { formatPeriod } from "@/lib/explore/period";
+import { formatPeriod, lowCoverageMonths } from "@/lib/explore/period";
 import type { RegionEntry } from "@/lib/explore/regionEntries";
 import { analysisUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
 import { MapDrawer } from "@/components/layout/MapDrawer";
@@ -229,7 +229,17 @@ export function AnalysisView({
               </div>
             </Card>
 
-            <StatCards result={result} units={units} gridCellCount={readiness.gridCellCount} readiness={readiness.readiness} color={color} headingClassName={HEADING} />
+            <StatCards
+              result={result}
+              units={units}
+              gridCellCount={readiness.gridCellCount}
+              readiness={readiness.readiness}
+              limitedReason={product.validMonthRule ? readiness.reason : undefined}
+              validMonthRule={product.validMonthRule}
+              lowCoverage={lowCoverageMonths(series, period)}
+              color={color}
+              headingClassName={HEADING}
+            />
 
             <div className="lg:hidden">{summary}</div>
           </div>

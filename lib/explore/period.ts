@@ -25,6 +25,20 @@ export function isTestable(coverage: Coverage): boolean {
   return coverage.valid >= MIN_VALID_MONTHS;
 }
 
+/** Share of the region covered below which a month is flagged (never dropped) as low coverage. */
+export const HIGH_COVERAGE = 0.8;
+
+/**
+ * Months in the period that have a value but whose retrievals covered less
+ * than HIGH_COVERAGE of the region. Only products that keep low-coverage
+ * months (e.g. MAIAC) can have any; rainfall drops them upstream.
+ */
+export function lowCoverageMonths(series: readonly MonthlyValue[], period: Period): number {
+  return series.filter(
+    (p) => p.date >= period.start && p.date <= period.end && p.value !== null && p.validFraction !== undefined && p.validFraction < HIGH_COVERAGE,
+  ).length;
+}
+
 /** Any range with at least one valid month can be viewed; the trend test still needs MIN_VALID_MONTHS. */
 export function isViewable(coverage: Coverage): boolean {
   return coverage.valid > 0;

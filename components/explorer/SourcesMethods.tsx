@@ -45,7 +45,7 @@ export function SourcesMethods({
               <Row term="Display units" value={`${product.displayUnits} (${product.unitConversion})`} />
               <Row term="Resolution" value={product.spatialResolution} mono />
               <Row term="Record" value={`${formatMonth(product.recordStart)} – ${formatMonth(product.recordEnd)}`} mono />
-              <Row term="Regional value" value={AGGREGATION_METHOD} />
+              <Row term="Regional value" value={product.aggregationMethod ?? AGGREGATION_METHOD} />
             </dl>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
               {product.caveats.map((c) => (

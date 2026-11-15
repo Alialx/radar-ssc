@@ -15,6 +15,9 @@ export function StatCards({
   units,
   gridCellCount,
   readiness,
+  limitedReason,
+  validMonthRule,
+  lowCoverage = 0,
   color,
   headingClassName = "font-bold",
 }: {
@@ -22,6 +25,12 @@ export function StatCards({
   units: string;
   gridCellCount?: number;
   readiness: Readiness;
+  /** Why the region is Limited (from the catalogue). Absent: the rainfall small-state wording. */
+  limitedReason?: string;
+  /** When a month counts (from the product). Absent: the rainfall 80%-of-area rule. */
+  validMonthRule?: string;
+  /** Months in the period with a value but under 80% spatial coverage. */
+  lowCoverage?: number;
   color: Pick<VariableColor, "fill" | "tint">;
   headingClassName?: string;
 }) {
@@ -75,16 +84,28 @@ export function StatCards({
         <p className="font-mono text-2xl font-medium tracking-tight">
           {result.coverage.valid}
           <span className="text-muted"> / {result.coverage.expected}</span>
-          <span className="ml-1.5 font-sans text-sm font-normal text-muted">months valid</span>
+          <span className="ml-1.5 font-sans text-sm font-normal text-muted">{validMonthRule ? "months with data" : "months valid"}</span>
         </p>
-        <p className="mt-2 text-sm">{coverageSentence(result.coverage)}</p>
+        <p className="mt-2 text-sm">
+          {validMonthRule ? coverageSentence(result.coverage).replace("valid data", "a value") : coverageSentence(result.coverage)}
+        </p>
+        {lowCoverage > 0 && (
+          <p className="mt-2 flex items-start gap-1.5 text-sm">
+            <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-warn" />
+            <span>
+              Low coverage: in <span className="font-mono">{lowCoverage}</span> of these months, retrievals covered less than 80% of the state.
+              Read those months with caution.
+            </span>
+          </p>
+        )}
         {readiness === "limited" && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm">
-            <span aria-hidden="true" className="size-2 rounded-full bg-warn" /> Limited coverage: a small state, so few satellite grid cells
+          <p className="mt-2 flex items-start gap-1.5 text-sm">
+            <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-warn" />
+            <span>Limited: {limitedReason ?? "a small state, so few satellite grid cells"}</span>
           </p>
         )}
         <Method>
-          A month counts if at least 80% of the state&apos;s area has data
+          {validMonthRule ?? <>A month counts if at least 80% of the state&apos;s area has data</>}
           {gridCellCount !== undefined && (
             <>
               {" "}· <span className="font-mono">{gridCellCount}</span> grid cells
