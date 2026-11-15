@@ -110,3 +110,88 @@
 .radar-svg-map path.region {
   transition: fill 260ms ease, fill-opacity 260ms ease, stroke 260ms ease;
 }
+
+/*
+ * Radar Agent section (landing). Continuous motion is CSS only (transform and
+ * opacity), so React never re-renders for it. Reduced motion stops it via the
+ * global rule above.
+ */
+@keyframes agent-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, calc(-5px * var(--agent-motion, 1)), 0);
+  }
+}
+@keyframes agent-sway {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.05) rotate(-3deg);
+  }
+}
+@keyframes agent-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--dx, 0px) * var(--agent-motion, 1)), calc(var(--dy, -5px) * var(--agent-motion, 1)), 0);
+  }
+}
+@keyframes agent-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.agent-stage {
+  --agent-motion: 1;
+}
+@media (max-width: 639px) {
+  .agent-stage {
+    --agent-motion: 0.55;
+  }
+}
+.agent-float {
+  animation: agent-float 6.5s ease-in-out infinite;
+}
+.agent-sway {
+  animation: agent-sway 5s ease-in-out infinite;
+}
+.agent-drift {
+  animation: agent-drift var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+}
+.agent-drift[data-fade] {
+  animation:
+    agent-drift var(--dur, 9s) ease-in-out var(--delay, 0s) infinite,
+    agent-fade calc(var(--dur, 9s) * 1.6) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Hovering the agent brings the nearest phrases forward (no JS, no re-render). */
+.agent-phrase-text {
+  transition:
+    color 300ms ease,
+    opacity 300ms ease,
+    transform 300ms ease,
+    filter 300ms ease;
+}
+.agent-stage:has(.agent-pill:hover) .agent-phrase[data-near] .agent-phrase-text {
+  opacity: 1;
+  color: var(--color-muted);
+  filter: none;
+}
+.agent-phrase:hover .agent-phrase-text {
+  opacity: 1;
+  color: #3f4652;
+  filter: none;
+  transform: scale(1.05);
+}

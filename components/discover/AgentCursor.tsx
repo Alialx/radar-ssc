@@ -150,10 +150,10 @@ export function AgentCursor({
   );
 }
 
-/** Hand-drawn arrow pointer with a smiley, three sparkle lines at the tip and a soft shadow. Tip at (4, 4). */
-function PointerSvg() {
+/** Hand-drawn arrow pointer with a smiley, three sparkle lines at the tip and a soft shadow. Tip at (4, 4). Also the Radar Agent on the landing page. */
+export function PointerSvg({ className = "" }: { className?: string }) {
   return (
-    <svg width="44" height="50" viewBox="0 0 44 50" fill="none" className="overflow-visible">
+    <svg width="44" height="50" viewBox="0 0 44 50" fill="none" aria-hidden="true" className={`overflow-visible ${className}`}>
       <ellipse cx="20" cy="45" rx="11" ry="2.6" className="fill-ink/10" />
       <path
         d="M4.2 4.3c-.4-.9.5-1.8 1.4-1.4l26.6 11.4c1 .4.9 1.9-.1 2.2l-10.4 3.1c-.4.1-.7.4-.9.8l-4.6 10.3c-.4 1-1.9.9-2.2-.1L4.2 4.3Z"
