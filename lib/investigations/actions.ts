@@ -9,8 +9,16 @@ export type SaveResult =
   | { ok: true; shareId: string }
   | { ok: false; error: "signin_required" | "not_configured" | "invalid" | "limit" | "failed"; message: string };
 
-/** Saves the current analysis (URL state only) for the signed-in user. */
-export async function saveInvestigation(input: { variableId: string; regionId: string; from: string; to: string; title: string }): Promise<SaveResult> {
+/** Saves the current analysis or comparison (URL state only) for the signed-in user. */
+export async function saveInvestigation(input: {
+  variableId: string;
+  regionId: string;
+  /** Second region of a comparison. */
+  compareRegionId?: string;
+  from: string;
+  to: string;
+  title: string;
+}): Promise<SaveResult> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { ok: false, error: "not_configured", message: "Accounts are not set up on this deployment." };
   const user = await getCurrentUser();
@@ -34,6 +42,7 @@ export async function saveInvestigation(input: { variableId: string; regionId: s
       title: title.data,
       variable_id: state.variableId,
       region_id: state.regionId,
+      ...(state.compareRegionId ? { compare_region_id: state.compareRegionId } : {}),
       period_start: state.period.start,
       period_end: state.period.end,
     });

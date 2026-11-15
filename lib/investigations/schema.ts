@@ -1,12 +1,15 @@
 /**
  * What a saved investigation is: the URL state of an analysis (variable,
- * region, period) plus a title. No numbers are stored; opening a saved or
- * shared investigation always recomputes from the catalogue data.
+ * region, period, and for a comparison a second region) plus a title. No
+ * numbers are stored; opening a saved or shared investigation always
+ * recomputes from the catalogue data.
  */
 import { z } from "zod";
-import { getRegion, getVariable, isSelectable, readinessFor } from "@/lib/catalogue";
+import { catalogue, getRegion, getVariable, isSelectable, readinessFor } from "@/lib/catalogue";
+import { checkCompatibility } from "@/lib/compare/compatibility";
 import type { Period } from "@/lib/evidence/schema";
 import { formatPeriod, parsePeriod } from "@/lib/explore/period";
+import { compareUrl } from "@/lib/explore/urls";
 
 export const SHARE_ID_PATTERN = /^[A-Za-z0-9]{10}$/;
 export const MAX_INVESTIGATIONS_PER_USER = 100;
@@ -20,6 +23,8 @@ export const TitleSchema = z
 export interface InvestigationState {
   variableId: string;
   regionId: string;
+  /** Second region of a comparison; absent for a single-region analysis. */
+  compareRegionId?: string;
   period: Period;
 }
 
@@ -37,6 +42,8 @@ export interface SavedInvestigation extends InvestigationState {
 export function validateInvestigationState(input: {
   variableId: unknown;
   regionId: unknown;
+  /** Optional second region (a comparison). Empty or absent means a single region. */
+  compareRegionId?: unknown;
   from: unknown;
   to: unknown;
 }): { ok: true; state: InvestigationState } | { ok: false; reason: string } {
@@ -44,18 +51,43 @@ export function validateInvestigationState(input: {
   if (typeof input.regionId !== "string" || !getRegion(input.regionId)) return { ok: false, reason: "Unknown region." };
   const entry = readinessFor(input.regionId, input.variableId);
   if (!isSelectable(entry.readiness) || !entry.validPeriod) return { ok: false, reason: "This region has no data for the variable yet." };
-  const period = parsePeriod(input.from, input.to, entry.validPeriod);
+
+  let record = entry.validPeriod;
+  let compareRegionId: string | undefined;
+  if (input.compareRegionId !== undefined && input.compareRegionId !== null && input.compareRegionId !== "") {
+    if (typeof input.compareRegionId !== "string" || !getRegion(input.compareRegionId)) return { ok: false, reason: "Unknown second region." };
+    const regionName = (id: string) => getRegion(id)!.name;
+    const compatibility = checkCompatibility(
+      input.variableId,
+      { id: input.regionId, name: regionName(input.regionId), entry },
+      { id: input.compareRegionId, name: regionName(input.compareRegionId), entry: readinessFor(input.compareRegionId, input.variableId) },
+      catalogue.products,
+    );
+    if (!compatibility.compatible) return { ok: false, reason: compatibility.reasons[0] };
+    record = compatibility.matchedPeriod;
+    compareRegionId = input.compareRegionId;
+  }
+
+  const period = parsePeriod(input.from, input.to, record);
   if (!period) return { ok: false, reason: "The period is outside the valid record." };
-  return { ok: true, state: { variableId: input.variableId, regionId: input.regionId, period } };
+  const state: InvestigationState = { variableId: input.variableId, regionId: input.regionId, period };
+  if (compareRegionId) state.compareRegionId = compareRegionId;
+  return { ok: true, state };
 }
 
+/** The page that reopens it: the trend explorer, or the comparison for two regions. */
 export function analysisPath(state: InvestigationState): string {
+  if (state.compareRegionId) return compareUrl(state.variableId, state.regionId, state.compareRegionId, state.period);
   return `/explore/${state.variableId}/${state.regionId}?from=${state.period.start}&to=${state.period.end}`;
 }
 
 export function defaultTitle(state: InvestigationState): string {
   const variable = getVariable(state.variableId)?.label ?? state.variableId;
   const region = getRegion(state.regionId)?.name ?? state.regionId;
+  if (state.compareRegionId) {
+    const other = getRegion(state.compareRegionId)?.name ?? state.compareRegionId;
+    return `${variable}: ${region} vs ${other}, ${formatPeriod(state.period)}`;
+  }
   return `${variable} in ${region}, ${formatPeriod(state.period)}`;
 }
 
