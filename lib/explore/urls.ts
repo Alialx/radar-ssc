@@ -43,3 +43,8 @@ export function analysisUrl(variableId: string, regionId: string, period: Period
 export function carryQuery({ regionId, period }: Omit<JourneyState, "variableId">): string {
   return query({ region: regionId, ...periodParams(period) });
 }
+
+/** Comparison of up to two regions (b optional) on one variable and matched period. */
+export function compareUrl(variableId: string, regionA: string, regionB?: string | null, period?: Period | null): string {
+  return `/compare${query({ variable: variableId, a: regionA, b: regionB ?? undefined, ...periodParams(period) })}`;
+}
