@@ -48,11 +48,35 @@ describe("real catalogue (NASA IMERG V07)", () => {
   });
 
   it("keeps variables without a verified product Coming soon", () => {
-    for (const id of ["haze", "soil-moisture", "air-temperature"]) {
+    for (const id of ["soil-moisture", "air-temperature"]) {
       const v = catalogue.variables.find((x) => x.id === id)!;
       expect(variableStatus(v).readiness).toBe("coming_soon");
     }
     expect(variableStatus(catalogue.variables.find((v) => v.id === "precipitation")!).readiness).toBe("ready");
+  });
+
+  it("loads MAIAC haze for every state as Limited, keeping coverage and nulls as given", () => {
+    const haze = catalogue.variables.find((v) => v.id === "haze")!;
+    expect(haze.productId).toBe("maiac-aod-monthly");
+    expect(variableStatus(haze).readiness).toBe("limited");
+    let nulls = 0;
+    for (const { id } of catalogue.regions) {
+      const entry = readinessFor(id, "haze");
+      expect(entry.readiness).toBe("limited");
+      expect(entry.reason).toMatch(/80% of the state's area/);
+      expect(entry.highCoverageMonthFraction).toBeLessThan(entry.validMonthFraction!);
+      const series = loadSeries(entry);
+      expect(series).toHaveLength(307);
+      for (const p of series) {
+        expect(p.validFraction).toBeGreaterThanOrEqual(0);
+        expect(p.validFraction).toBeLessThanOrEqual(1);
+        if (p.value === null) {
+          nulls += 1;
+          expect(p.validFraction).toBe(0);
+        } else expect(p.value).toBeGreaterThan(0);
+      }
+    }
+    expect(nulls).toBe(7);
   });
 
   it("treats unknown combinations as Coming soon", () => {

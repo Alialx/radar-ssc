@@ -49,13 +49,20 @@ async function Shared({ params }: Pick<PageProps<"/i/[shareId]">, "params">) {
     );
   }
 
-  const checked = validateInvestigationState({ variableId: shared.variableId, regionId: shared.regionId, from: shared.period.start, to: shared.period.end });
+  const checked = validateInvestigationState({
+    variableId: shared.variableId,
+    regionId: shared.regionId,
+    compareRegionId: shared.compareRegionId,
+    from: shared.period.start,
+    to: shared.period.end,
+  });
+  const regions = [shared.regionId, shared.compareRegionId].filter((id): id is string => Boolean(id)).map((id) => getRegion(id)?.name ?? id);
   return (
     <Card>
-      <p className="text-xs font-medium uppercase tracking-wider text-selected">Shared investigation</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-selected">{shared.compareRegionId ? "Shared comparison" : "Shared investigation"}</p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight">{shared.title}</h1>
       <p className="mt-2 text-muted">
-        {getVariable(shared.variableId)?.label ?? shared.variableId} · {getRegion(shared.regionId)?.name ?? shared.regionId} ·{" "}
+        {getVariable(shared.variableId)?.label ?? shared.variableId} · {regions.join(" vs ")} ·{" "}
         <span className="font-mono">{formatPeriod(shared.period)}</span>
       </p>
       <p className="mt-4 text-sm text-muted">
@@ -63,7 +70,7 @@ async function Shared({ params }: Pick<PageProps<"/i/[shareId]">, "params">) {
       </p>
       {checked.ok ? (
         <ButtonLink href={analysisPath(checked.state)} className="mt-6">
-          Open investigation
+          {shared.compareRegionId ? "Open comparison" : "Open investigation"}
         </ButtonLink>
       ) : (
         <p className="mt-6 text-sm">

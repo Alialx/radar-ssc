@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyze, MIN_VALID_MONTHS } from "@/lib/analysis";
 import { formatP, formatSigned, plainSummary } from "@/lib/explore/format";
-import { clampToRecord, coverageOf, isTestable, parsePeriod, periodPresets } from "@/lib/explore/period";
+import { clampToRecord, coverageOf, isTestable, lowCoverageMonths, parsePeriod, periodPresets } from "@/lib/explore/period";
 import { syntheticSeries } from "../analysis/synthetic";
 
 const record = { start: "2001-01", end: "2024-12" };
@@ -33,11 +33,12 @@ describe("coverage and presets", () => {
     expect(cov.missing).toBe(288 - 196);
   });
 
-  it("offers only presets long enough to test, always including the full record", () => {
+  it("offers testable year windows, then short monthly windows flagged as not testable", () => {
     const presets = periodPresets(series, record);
     expect(presets[0]).toMatchObject({ id: "full", period: record });
-    for (const p of presets) expect(isTestable(p.coverage)).toBe(true);
-    expect(presets.map((p) => p.id)).toEqual(["full", "last-20", "last-15", "last-10"]);
+    expect(presets.map((p) => p.id)).toEqual(["full", "last-20", "last-15", "last-10", "last-60m", "last-24m", "last-12m", "last-6m"]);
+    for (const p of presets) expect(p.testable).toBe(isTestable(p.coverage));
+    expect(presets.find((p) => p.id === "last-6m")).toMatchObject({ period: { start: "2024-07", end: "2024-12" }, testable: false });
   });
 
   it("drops a trailing window that falls below the minimum record once gaps are counted", () => {
@@ -45,6 +46,19 @@ describe("coverage and presets", () => {
     const ids = periodPresets(gappy, record).map((p) => p.id);
     expect(ids).not.toContain("last-10");
     expect(coverageOf(gappy, { start: "2015-01", end: "2024-12" }).valid).toBeLessThan(MIN_VALID_MONTHS);
+  });
+
+  it("counts low-coverage months inside the period without dropping them", () => {
+    const s = [
+      { date: "2020-01", value: 0.2, validFraction: 0.5 },
+      { date: "2020-02", value: 0.3, validFraction: 0.9 },
+      { date: "2020-03", value: null, validFraction: 0 },
+      { date: "2020-04", value: 0.4, validFraction: 0.79 },
+      { date: "2020-05", value: 0.4 },
+    ];
+    expect(lowCoverageMonths(s, { start: "2020-01", end: "2020-05" })).toBe(2);
+    expect(lowCoverageMonths(s, { start: "2020-02", end: "2020-05" })).toBe(1);
+    expect(coverageOf(s, { start: "2020-01", end: "2020-05" }).valid).toBe(4);
   });
 
   it("clamps into the record", () => {

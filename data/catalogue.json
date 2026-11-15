@@ -26,6 +26,34 @@
       "accessedAt": "2026-11-14",
       "recordStart": "1998-01",
       "recordEnd": "2025-09"
+    },
+    {
+      "id": "maiac-aod-monthly",
+      "provider": "NASA LP DAAC",
+      "name": "MODIS/Terra+Aqua Land Aerosol Optical Depth Daily L2G Global 1km SIN Grid V061 (MCD19A2, MAIAC)",
+      "collection": "MCD19A2",
+      "version": "6.1",
+      "sourceUrl": "https://lpdaac.usgs.gov/products/mcd19a2v061/",
+      "doi": "10.5067/MODIS/MCD19A2.061",
+      "measurementType": "satellite_estimate",
+      "spatialResolution": "1 km",
+      "cadence": "monthly",
+      "sourceUnits": "unitless (scaled integer, scale factor 0.001)",
+      "displayUnits": "AOD",
+      "unitConversion": "value × 0.001; monthly mean of clear-sky, best-quality 550 nm retrievals per pixel",
+      "aggregationMethod": "Mean of qualifying 1 km MAIAC retrievals over the state's pixels",
+      "validMonthRule": "No month is removed for low coverage. Each month records the share of the state's pixels with a retrieval; months under 80% are flagged, not dropped.",
+      "caveats": [
+        "Aerosol optical depth (AOD) measures aerosol loading in the whole atmospheric column, not ground-level PM2.5 or the air people breathe.",
+        "Cloud cover and retrieval gaps mean many months are sampled from only part of the state, or on few days; low-coverage months may not represent the whole state and should be interpreted cautiously.",
+        "NASA notes an AOD dip in MAIAC data for January–May 2022 (a product caveat, not corrected here).",
+        "Thick smoke can be screened out as cloud, so the haziest days may be under-represented.",
+        "Terra (from 2000) and Aqua (from mid-2002) are combined; the number of overpasses changes over the record."
+      ],
+      "citationId": "maiac-aod-monthly",
+      "accessedAt": "2026-11-15",
+      "recordStart": "2000-03",
+      "recordEnd": "2025-09"
     }
   ],
   "variables": [
@@ -43,7 +71,7 @@
       "label": "Haze",
       "taglineWord": "haze",
       "description": "Airborne particles (aerosols) that reduce visibility, from satellite retrievals.",
-      "reason": "Planned. A NASA aerosol product has not been chosen or verified yet."
+      "productId": "maiac-aod-monthly"
     },
     {
       "id": "soil-moisture",
@@ -471,6 +499,246 @@
         "end": "2025-09"
       },
       "seriesPath": "series/imerg-monthly/terengganu.json"
+    },
+    {
+      "regionId": "johor",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 22419,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.0065,
+      "seriesPath": "series/maiac-aod-monthly/johor.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 2 of 307 months (1%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "kedah",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 11089,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.4072,
+      "seriesPath": "series/maiac-aod-monthly/kedah.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 125 of 307 months (41%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "kelantan",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 17376,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.101,
+      "seriesPath": "series/maiac-aod-monthly/kelantan.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 31 of 307 months (10%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "kuala-lumpur",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 285,
+      "validMonthFraction": 0.9935,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.5635,
+      "seriesPath": "series/maiac-aod-monthly/kuala-lumpur.json",
+      "reason": "AOD is available for 305 of 307 months, but retrievals covered at least 80% of the state's area in only 173 of 307 months (56%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "labuan",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 110,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.658,
+      "seriesPath": "series/maiac-aod-monthly/labuan.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 202 of 307 months (66%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "melaka",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 1949,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.1042,
+      "seriesPath": "series/maiac-aod-monthly/melaka.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 32 of 307 months (10%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "negeri-sembilan",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 7786,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.0261,
+      "seriesPath": "series/maiac-aod-monthly/negeri-sembilan.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 8 of 307 months (3%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "pahang",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 42276,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.0228,
+      "seriesPath": "series/maiac-aod-monthly/pahang.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 7 of 307 months (2%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "penang",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 1230,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.3713,
+      "seriesPath": "series/maiac-aod-monthly/penang.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 114 of 307 months (37%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "perak",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 24359,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.2736,
+      "seriesPath": "series/maiac-aod-monthly/perak.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 84 of 307 months (27%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "perlis",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 955,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.3322,
+      "seriesPath": "series/maiac-aod-monthly/perlis.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 102 of 307 months (33%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "putrajaya",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 56,
+      "validMonthFraction": 0.9837,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.6189,
+      "seriesPath": "series/maiac-aod-monthly/putrajaya.json",
+      "reason": "AOD is available for 302 of 307 months, but retrievals covered at least 80% of the state's area in only 190 of 307 months (62%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "sabah",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 86628,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.0293,
+      "seriesPath": "series/maiac-aod-monthly/sabah.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 9 of 307 months (3%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "sarawak",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 144804,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.0847,
+      "seriesPath": "series/maiac-aod-monthly/sarawak.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 26 of 307 months (8%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "selangor",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 9270,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.2964,
+      "seriesPath": "series/maiac-aod-monthly/selangor.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 91 of 307 months (30%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
+    },
+    {
+      "regionId": "terengganu",
+      "variableId": "haze",
+      "productId": "maiac-aod-monthly",
+      "readiness": "limited",
+      "gridCellCount": 15052,
+      "validMonthFraction": 1.0,
+      "validPeriod": {
+        "start": "2000-03",
+        "end": "2025-09"
+      },
+      "highCoverageMonthFraction": 0.1238,
+      "seriesPath": "series/maiac-aod-monthly/terengganu.json",
+      "reason": "AOD is available for 307 of 307 months, but retrievals covered at least 80% of the state's area in only 38 of 307 months (12%), mainly because of cloud. Monthly values in low-coverage months may not represent the whole state."
     }
   ],
   "citations": [
@@ -483,6 +751,11 @@
       "id": "geoboundaries-mys-adm1",
       "label": "geoBoundaries gbOpen MYS ADM1, data © OpenStreetMap contributors (ODbL 1.0)",
       "url": "https://www.geoboundaries.org/api/current/gbOpen/MYS/ADM1/"
+    },
+    {
+      "id": "maiac-aod-monthly",
+      "label": "Lyapustin, A. & Wang, Y. MCD19A2 MODIS/Terra+Aqua Land Aerosol Optical Depth Daily L2G Global 1km SIN Grid V061. NASA LP DAAC.",
+      "url": "https://doi.org/10.5067/MODIS/MCD19A2.061"
     }
   ]
 }

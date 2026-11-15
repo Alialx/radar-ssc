@@ -8,9 +8,10 @@ import { analyze, type MonthlyValue } from "@/lib/analysis";
 import { contextFor } from "@/lib/context";
 import type { CatalogueProduct, Citation, Period, RegionVariableReadiness } from "@/lib/evidence/schema";
 import { plainSummary } from "@/lib/explore/format";
-import { formatPeriod } from "@/lib/explore/period";
+import { formatPeriod, lowCoverageMonths } from "@/lib/explore/period";
 import type { RegionEntry } from "@/lib/explore/regionEntries";
-import { analysisUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
+import { analysisUrl, compareUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
+import { investigationImage } from "@/lib/share/images";
 import { MapDrawer } from "@/components/layout/MapDrawer";
 import { StepNav } from "@/components/layout/StepNav";
 import { ContextMapLegend, MalaysiaMap } from "@/components/region/MalaysiaMap";
@@ -40,6 +41,8 @@ export interface AnalysisViewProps {
   neighbors: { id: string; name: string }[];
   nasaCitations: Citation[];
   boundaryCitation?: Citation;
+  /** Accounts (and so Community sharing) are configured on this deployment. */
+  communityEnabled: boolean;
 }
 
 /** Headings use the landing face (Inter Tight 800, set on the page). */
@@ -60,6 +63,7 @@ export function AnalysisView({
   neighbors,
   nasaCitations,
   boundaryCitation,
+  communityEnabled,
 }: AnalysisViewProps) {
   const router = useRouter();
   const color = variableColor(variable.id);
@@ -69,12 +73,28 @@ export function AnalysisView({
   const units = product.displayUnits;
   const journey = { variableId: variable.id, regionId: region.id, period };
   const setupHref = periodStepUrl(variable.id, region.id, period);
+  const lowCoverage = lowCoverageMonths(series, period);
+  const shareCard = useMemo(
+    () => ({
+      result,
+      series,
+      period,
+      variable: { label: variable.label },
+      region: { name: region.name },
+      units,
+      product,
+      readiness: readiness.readiness,
+      lowCoverageMonths: lowCoverage,
+      isFixture,
+    }),
+    [result, series, period, variable.label, region.name, units, product, readiness.readiness, lowCoverage, isFixture],
+  );
 
   const actions: NextAction[] = [
     ...neighbors.slice(0, 2).map((n) => ({
       id: `compare:${n.id}`,
       label: `Compare with ${n.name}`,
-      href: `/compare?variable=${variable.id}&a=${region.id}&b=${n.id}&from=${period.start}&to=${period.end}`,
+      href: compareUrl(variable.id, region.id, n.id, period),
       icon: "compare" as const,
     })),
     { id: "another-period", label: "Try another period", href: setupHref, icon: "calendar" as const },
@@ -111,15 +131,13 @@ export function AnalysisView({
     </Card>
   );
 
-  // Beside the chart on large screens (under the map); after the stat cards on small ones.
+  // Beside the results on large screens (under the map); after the chart on small ones.
   const summary = (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={`${HEADING} text-lg`}>Agent summary</h2>
-        <span className="rounded-full bg-wash px-2.5 py-1 text-xs text-muted">Automatic · AI reading arrives in Milestone 4</span>
       </div>
       <p className="mt-3 leading-relaxed">{plainSummary(result, region.name, variable.label, units)}</p>
-      <p className="mt-2 text-xs text-muted">Generated from the computed numbers. No AI was used.</p>
     </Card>
   );
 
@@ -150,6 +168,7 @@ export function AnalysisView({
             regionId={region.id}
             period={period}
             defaultTitle={`${variable.label} in ${region.name}, ${formatPeriod(period)}`}
+            share={{ image: (url) => investigationImage(shareCard, color.fill, url), communityEnabled }}
           />
         </div>
       </div>
@@ -210,6 +229,18 @@ export function AnalysisView({
               </div>
             </Card>
 
+            <StatCards
+              result={result}
+              units={units}
+              gridCellCount={readiness.gridCellCount}
+              readiness={readiness.readiness}
+              limitedReason={product.validMonthRule ? readiness.reason : undefined}
+              validMonthRule={product.validMonthRule}
+              lowCoverage={lowCoverage}
+              color={color}
+              headingClassName={HEADING}
+            />
+
             <Card>
               <TrendChart
                 series={series}
@@ -228,8 +259,6 @@ export function AnalysisView({
                 {isFixture && <IllustrativeTag />}
               </div>
             </Card>
-
-            <StatCards result={result} units={units} gridCellCount={readiness.gridCellCount} readiness={readiness.readiness} color={color} headingClassName={HEADING} />
 
             <div className="lg:hidden">{summary}</div>
           </div>

@@ -15,7 +15,7 @@ export function CoverageCheckLine({ coverage, gridCellCount, ref }: { coverage: 
   const testable = coverage.valid >= MIN_VALID_MONTHS;
   const years = MIN_VALID_MONTHS / 12;
   const announcement = `${coverage.valid} of ${coverage.expected} months valid, ${coverage.missing} missing. ${
-    testable ? `Long enough to test.` : `Needs at least ${years} years of valid months.`
+    testable ? `Long enough to test.` : `Chart only: the trend test needs at least ${years} years of valid months.`
   }`;
   const [spoken, setSpoken] = useState(announcement);
   useEffect(() => {
@@ -47,7 +47,7 @@ export function CoverageCheckLine({ coverage, gridCellCount, ref }: { coverage: 
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-warn px-2.5 py-0.5 font-medium text-ink">
             <span aria-hidden="true" className="size-2 rounded-full bg-warn" />
-            Needs at least {years} years of valid months
+            Chart only · trend test needs {years}+ years
           </span>
         )}
       </p>

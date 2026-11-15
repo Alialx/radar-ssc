@@ -17,14 +17,14 @@ import type { AgentQuestion, QuestionTarget } from "@/lib/period/questions";
 const ASK_MS = 7000;
 const MAX_CHIPS = 3;
 
-function readingMs(text: string): number {
+export function readingMs(text: string): number {
   return Math.min(14000, Math.max(5000, text.split(/\s+/).length * 280));
 }
 
 function stopTooltip(target: QuestionTarget): string {
-  if (target.startsWith("context:")) return "Radar agent · a local clue";
-  if (target === "coverage") return "Radar agent · which months have data";
-  return "Radar agent · can this range be tested?";
+  if (target.startsWith("context:")) return "Some local context";
+  if (target === "coverage") return "Which months have data";
+  return "Can this range be tested?";
 }
 
 /** Where the cursor tip lands on each kind of target. */

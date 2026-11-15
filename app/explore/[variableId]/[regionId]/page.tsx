@@ -21,6 +21,7 @@ import { stateEmojiSrc } from "@/lib/catalogue/stateEmoji";
 import { parsePeriod } from "@/lib/explore/period";
 import { regionEntries } from "@/lib/explore/regionEntries";
 import { periodStepUrl } from "@/lib/explore/urls";
+import { isAuthConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Trend explorer" };
 
@@ -76,6 +77,7 @@ async function Explorer({ params, searchParams }: Pick<PageProps<"/explore/[vari
       neighbors={neighbors}
       nasaCitations={[getCitation(product.citationId)].filter((c) => c !== undefined)}
       boundaryCitation={getCitation("geoboundaries-mys-adm1")}
+      communityEnabled={isAuthConfigured()}
     />
   );
 }

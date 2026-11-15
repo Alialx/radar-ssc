@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AnalysisResult } from "@/lib/analysis";
 import type { ContextMatch } from "@/lib/context";
 import type { CatalogueProduct, Citation } from "@/lib/evidence/schema";
-import { formatSigned, perDecade } from "@/lib/explore/format";
+import { formatSigned, perDecade, unitDigits } from "@/lib/explore/format";
 import { formatMonth } from "@/lib/explore/period";
 import { Card } from "@/components/ui/Card";
 
@@ -45,7 +45,7 @@ export function SourcesMethods({
               <Row term="Display units" value={`${product.displayUnits} (${product.unitConversion})`} />
               <Row term="Resolution" value={product.spatialResolution} mono />
               <Row term="Record" value={`${formatMonth(product.recordStart)} – ${formatMonth(product.recordEnd)}`} mono />
-              <Row term="Regional value" value={AGGREGATION_METHOD} />
+              <Row term="Regional value" value={product.aggregationMethod ?? AGGREGATION_METHOD} />
             </dl>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
               {product.caveats.map((c) => (
@@ -63,7 +63,7 @@ export function SourcesMethods({
               {result.olsCrossCheck && (
                 <Row
                   term="OLS cross-check"
-                  value={`${formatSigned(perDecade(result.olsCrossCheck.slopePerYear))} ${units}/decade (95% CI ${formatSigned(perDecade(result.olsCrossCheck.ci95[0]))} to ${formatSigned(perDecade(result.olsCrossCheck.ci95[1]))}). Autocorrelation can make this interval too narrow.`}
+                  value={`${formatSigned(perDecade(result.olsCrossCheck.slopePerYear), unitDigits(units))} ${units}/decade (95% CI ${formatSigned(perDecade(result.olsCrossCheck.ci95[0]), unitDigits(units))} to ${formatSigned(perDecade(result.olsCrossCheck.ci95[1]), unitDigits(units))}). Autocorrelation can make this interval too narrow.`}
                 />
               )}
             </dl>

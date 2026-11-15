@@ -5,6 +5,14 @@
 import { VERDICT_WORDING, type AnalysisResult } from "@/lib/analysis";
 import { formatPeriod } from "./period";
 
+/**
+ * Decimals for values in these display units. Rainfall (mm/month) reads fine
+ * at one decimal; aerosol optical depth is ~0.1–1, so it needs three.
+ */
+export function unitDigits(units: string): number {
+  return units === "AOD" ? 3 : 1;
+}
+
 export function formatSigned(value: number, digits = 1): string {
   const fixed = Math.abs(value).toFixed(digits);
   if (Number(fixed) === 0) return (0).toFixed(digits);
@@ -25,8 +33,9 @@ export function plainSummary(result: AnalysisResult, place: string, variable: st
   if (result.verdict === "not_testable" || result.slopePerYear === undefined || result.pValue === undefined) {
     return `${variable} in ${place}, ${when}: ${coverage}, which is not enough to test for a trend. ${result.reason ?? ""}`.trim();
   }
-  const rate = `${formatSigned(perDecade(result.slopePerYear))} ${units} per decade`;
-  const ci = result.slopeCI95 ? ` (95% CI ${formatSigned(perDecade(result.slopeCI95[0]))} to ${formatSigned(perDecade(result.slopeCI95[1]))})` : "";
+  const d = unitDigits(units);
+  const rate = `${formatSigned(perDecade(result.slopePerYear), d)} ${units} per decade`;
+  const ci = result.slopeCI95 ? ` (95% CI ${formatSigned(perDecade(result.slopeCI95[0]), d)} to ${formatSigned(perDecade(result.slopeCI95[1]), d)})` : "";
   const size =
     result.changePercentOfMean !== undefined ? ` Over the period that is about ${formatSigned(result.changePercentOfMean, 0)}% of the average month.` : "";
   return `${variable} in ${place}, ${when}: the estimated trend is ${rate}${ci}. ${VERDICT_WORDING[result.verdict].label} (${formatP(result.pValue)}). ${VERDICT_WORDING[result.verdict].summary}${size} ${coverage}.`;
@@ -41,17 +50,17 @@ export const VERDICT_PLAIN: Record<AnalysisResult["verdict"], { label: string; n
   not_testable: { label: "Not enough data to test" },
 };
 
-/** Rounded for reading: whole numbers from 10 up, one decimal below. */
-function about(value: number): string {
+/** Rounded for reading: whole numbers from 10 up, otherwise the units' decimals. */
+function about(value: number, digits: number): string {
   const abs = Math.abs(value);
-  return abs >= 10 ? String(Math.round(abs)) : abs.toFixed(1);
+  return abs >= 10 ? String(Math.round(abs)) : abs.toFixed(digits);
 }
 
 /** "About 18 mm/month more each decade; over the whole period that is roughly 20% of the average month." */
 export function rateSentence(result: AnalysisResult, units: string): string | null {
   if (result.status !== "ok" || result.slopePerYear === undefined) return null;
   const decade = perDecade(result.slopePerYear);
-  const amount = about(decade);
+  const amount = about(decade, unitDigits(units));
   if (Number(amount) === 0) return "Close to zero change each decade.";
   const first = `About ${amount} ${units} ${decade > 0 ? "more" : "less"} each decade`;
   if (result.changePercentOfMean === undefined) return `${first}.`;

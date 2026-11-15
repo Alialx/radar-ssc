@@ -67,6 +67,8 @@ This single file replaces `AGENTS.md`, `PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLA
 
 A decorative "Radar agent" cursor glides to whatever is about to change.
 
+**Below the hero: "Get to know Radar Agent"** (`components/discover/RadarAgentSection.tsx`, added 2026-11-15). Neutral greys only. A floating "Radar Agent" pill holding the hero's agent cursor (`PointerSvg` from `AgentCursor.tsx`, gently swaying) with eight example questions drifting around it on two depth layers (illustrative, not buttons; an sr-only list carries them for screen readers), then the tagline "From questions to insights, Radar guides every step of your investigation." Continuous motion is CSS keyframes in `app/globals.css` (transform/opacity only; hover effects via `:has()`, no re-renders); `motion` runs only the one-time scroll-in entrance. The hero is `100dvh − 12rem` tall so this section's heading peeks above the fold as a cue to scroll. The scattered layout applies from 1024 px; below that a compact layout shows six phrases with smaller drift.
+
 Rules:
 - **The words come from the catalogue** (`taglineWord`, `shortLabel`), and options that are not Ready show "Soon".
 - Clicking a chip or state pins it and pauses cycling for 8 s; cycling also stops while the tab is hidden.
@@ -78,15 +80,15 @@ Rules:
 
 **Screen 3 — Variable and readiness (now step 1, `/explore`).** Redesigned 2026-11-14 (`components/variable/VariableFolder.tsx`): centred heading in the landing face, variable cards peeking out of an SVG file folder; hover/focus lifts a card and fills it with its variable colour; selecting pulls it out into a detail panel (shared layout animation); below 768 px a tinted accordion. Only Ready or Limited variables can continue to step 2; Coming soon cards open to show the planned product only. Selected card shows exact product and version, units, cadence, spatial resolution, record dates, measurement type (satellite estimate / model / reanalysis) and caveats. Optional neutral suggested question, e.g. "Has monthly rainfall changed over the available record?"
 
-**Screen 4 — Period page (step 3, `components/period/`).** A page, not a dialog (revised 2026-11-14). Heading "When should we look at [variable] in [emoji] [state]?" and the valid record. A dual-handle timeline over the whole record (snaps to months; arrows = month, Page keys = year, Home/End) with a coverage strip (one tick per month, valid or missing, never values), quick pills (full record, trailing windows passing the 10-year rule) and an "Exact dates" fallback. Live check line (valid, missing, grid cells, testable); Run is disabled with the reason when too short. Context datasets are "clues": bars on the same year scale, overlap highlighted, expandable source card, "Context only". The AgentCursor tours the bars, strip and check line with question chips; answers come from `lib/period/questions.ts` (metadata + computed values, no AI, context answers end with the not-a-cause reminder) and the same Q&A is a "Questions about this data" list for keyboard, screen readers and mobile.
+**Screen 4 — Period page (step 3, `components/period/`).** A page, not a dialog (revised 2026-11-14). Heading "When should we look at [variable] in [emoji] [state]?" and the valid record. A dual-handle timeline over the whole record (snaps to months; arrows = month, Page keys = year, Home/End) with a coverage strip (one tick per month, valid or missing, never values), quick pills (full record, 20/15/10-year windows, then Last 5 years / 24 / 12 / 6 months) and an "Exact dates" fallback. Live check line (valid, missing, grid cells, testable). Ranges under 10 years open as **chart only** ("View months"; the trend card says "Not enough data to test", decided 2026-11-14); Run is disabled only when the range has no valid month. Context datasets are "clues": bars on the same year scale, overlap highlighted, expandable source card, "Context only". The AgentCursor tours the bars, strip and check line with question chips; answers come from `lib/period/questions.ts` (metadata + computed values, no AI, context answers end with the not-a-cause reminder) and the same Q&A is a "Questions about this data" list for keyboard, screen readers and mobile.
 
 **Screen 5 — Trend explorer (step 4).** Restyled 2026-11-14: series in the variable colour, black trend line, CI band in the variable tint, cards "How fast is it changing?" / "Is the change real?" / "How complete is the data?" with one plain sentence each (`lib/explore/format.ts`) and the method in grey, sidebar map is `MalaysiaMap mode="context"`. Layout follows the NO₂ reference: control bar (variable, region, period, aggregation, Update analysis) above the chart; map card on the right; full-width "Local context & next steps" panel below. Main: large time series (observed series, trend line, confidence band, gap markers, axes, units). Below: Trend rate | Significance | Coverage cards, then **Radar reading** (AI summary, generated automatically right after the chart renders), then next-action chips, then Sources & methods. Right sidebar: map with the selected region and compatible neighbors. Changing period or region recomputes everything.
 
-**Screen 6 — Comparison.** Matched variable, product, period, units and aggregation. Overlay chart (blue vs orange) with shared axis. Each region's trend reported, plus the difference test (section 8). Both regions highlighted and labeled on the map. Each region and product cited.
+**Screen 6 — Comparison (built 2026-11-15, `/compare?variable=&a=&b=&from=&to=`, `components/compare/`, `lib/compare/`).** At most two regions: region 1 plus an optional region 2 (chips for region 1's neighbours, the Region 2 menu, or a click on the map). Matched variable, product, period, units and aggregation; the period is clipped to the record both share. Overlay chart (blue `selected` vs orange `compare`) with a shared axis, each region's trend line, and a "Difference" view of the A − B anomaly series the test runs on. The three cards are **toggles** (How fast / Is it real / How complete): one question at a time, both regions side by side, then what the pair shows together (rate gap with CIs, the difference test, months in both + size note). The **agent cursor walks through each card** (A → B → together) with sentences from `lib/compare/walkthrough.ts` (computed values only, no AI); hovering the bubble pauses it, "Hide guide" turns it off, and the numbered step chips plus a live text line give the same walkthrough to keyboard, screen-reader and mobile users. Both regions highlighted and labeled on the map. Product, boundaries and caveats cited. **Save and Share work for comparisons too (2026-11-15):** a comparison is an investigation with an optional `compareRegionId` (migration 0003), validated with the same compatibility check, reopened at `/compare`, and summarised on cards by its difference test. Its summary image (`lib/share/comparisonCard.ts` + `drawComparisonCard.ts`, 1200 × 1500 PNG) leads with the difference-test verdict, then one panel per region (rate, own verdict, coverage), the gap / difference test / months-in-both boxes, an overlay chart with both trend lines, one caveat line per flagged region plus the size note, and the source, method, link and not-a-cause footer.
 
 **Screen 7 — Next actions.** Allow-listed chips computed by code: Compare with [neighbor], Try another period, Inspect seasonal pattern, Switch to annual view. Each chip appears only when its data path is verified. No free-text question box.
 
-**Screen 8 — Save / share.** The analysis URL encodes variable, region and period, and **Copy link** works for guests. Signed-in users can **Save** (title + URL state only, never numbers) and get a public link `/i/<shareId>` that anyone can open; `/investigations` lists, renames and deletes saves. Sign-in (`/sign-in`) is Google (OAuth via Supabase, return route `/auth/callback`) or email + password with no confirmation email.
+**Screen 8 — Save / share (revised 2026-11-15).** Result actions are **Share** and **Save**. Share opens a modal (`components/share/ShareDialog.tsx`) with a preview of the summary image (the exact PNG that downloads, drawn on a canvas by `lib/share/drawSummaryCard.ts` from `lib/share/summaryCard.ts`, values copied from the analysis result only) and two choices: **Share to Community** (needs an account; explicit confirmation of public visibility; a separate `community_posts` row, never a change to a saved investigation) and **Download summary image** (works for guests), plus a small "Copy link to this analysis". Save (title + URL state only, never numbers) stays private. `/investigations` shows the user's saved investigations and Community posts as cards with the recomputed verdict; `/community` lists published posts (no filters yet; the feed query takes an options object for them later). Private `/i/<shareId>` links still work. Sign-in (`/sign-in`) is Google (OAuth via Supabase, return route `/auth/callback`) or email + password with no confirmation email. Setup and security model: `docs/accounts.md` (run migrations 0001, 0002 and 0003).
 
 ---
 
@@ -224,6 +226,16 @@ Other data facts the agent should know:
 - It mixes the TRMM era (to 2014) and the GPM era. Never attribute a change around 2014 to the climate without that caveat.
 - Every state has 333 of 333 valid months.
 
+**Haze (MAIAC AOD): what the agent must know (decided 2026-11-15).** Every one of these must be honoured by the AI reading, the deterministic fallback and any future comparison text:
+- **AOD is not air quality.** It measures aerosol loading in the whole atmospheric column, not ground-level PM2.5 or what people breathe. Never say "air quality worsened/improved" or give health advice from AOD.
+- **All 16 states are Limited for haze**, because of spatial coverage, not missing data. AOD is available for 98–100% of months, but retrievals covered ≥ 80% of the state in only 1–66% of months (Johor 1%, Pahang 2%, Sabah 3%, Sarawak 8% … Labuan 66%), mainly because of cloud. Each state's reason in the catalogue quotes its numbers.
+- **Low-coverage months are kept, not dropped** (`validFraction` < 0.8). The analysis card counts them for the selected period; the reading must say such months may not represent the whole state and should be read with caution. Never describe the haze record as complete or high-confidence.
+- **January–May 2022:** NASA notes an AOD dip in MAIAC data (product caveat, not corrected). Never interpret a change in early 2022 as real without this caveat.
+- **Clouds and smoke:** thick smoke can be screened out as cloud, so the haziest days may be under-represented; monsoon months have the fewest retrievals.
+- **Sensors:** Terra (from 2000) and Aqua (from mid-2002) are combined; the number of overpasses changes over the record.
+- **Fire (FIRMS) is context only.** Detections can include gas flares and industrial heat (e.g. Labuan). Never say fires caused a haze value or trend; MODIS and VIIRS counts are never joined.
+- The 7 null months (Kuala Lumpur 2, Putrajaya 5) had no retrieval at all; they are missing, never zero.
+
 **Deterministic fallback:** a generic template filled from the computed numbers (direction, rate, verdict, coverage, period). It is not pre-written per region; it works for any result.
 
 **Model:** Claude API. Model name from env var `ANTHROPIC_MODEL` (use a small, cheap model). Key from `ANTHROPIC_API_KEY`, server-only.
@@ -342,9 +354,9 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 - [ ] Next-action chips from code; shown after the reading.
 
 **Milestone 5 — Comparison**
-- [ ] Compatibility check; disabled state with reason.
-- [ ] Overlay chart and dual map highlight.
-- [ ] Per-region trends and difference-series test.
+- [x] Compatibility check; disabled state with reason. (`lib/compare/compatibility.ts`, tested; same region twice falls back to "Pick a second region".)
+- [ ] Overlay chart and dual map highlight. (Built and server-rendered for rainfall and haze; needs a real-browser pass of hover, the chart toggle and the agent cursor walkthrough.)
+- [x] Per-region trends and difference-series test. (`lib/compare/compare.ts` + walkthrough wording tests, incl. "never says the trends differ unless the difference test is significant".)
 
 **Milestone 6 — Quality and launch**
 - [ ] Accessibility and mobile checks.
@@ -353,7 +365,9 @@ Legend: [ ] pending, [x] verified complete. Stop for review after each milestone
 - [ ] README (setup, provenance, method, limitations, demo steps).
 - [ ] Capture demo walkthrough for the 60–90 s video.
 
-**Stretch:** shareable URL state → more variables → accounts. (URL state, save, share links and accounts are built; they need a Supabase project to be live, see `docs/accounts.md`.)
+**Variables added early:** Haze (MAIAC AOD) imported 2026-11-15 with converter tests; analysis cards show low-coverage months and the Limited reason.
+
+**Stretch:** shareable URL state → more variables → accounts. (URL state, save, share links, accounts, the Community page and the summary images are built, for single regions and comparisons; accounts and Community need a Supabase project with migrations 0001–0003, see `docs/accounts.md`.)
 **Never cut:** real data provenance, valid calculations, the chart, citations, a working guest demo.
 
 ---
@@ -370,6 +384,9 @@ Fill in during Milestone 2. Do not mark readiness until these are confirmed.
 | Access method | Earthdata login (`earthaccess`, credentials in `.env.local`, GES DISC app authorised); offline scripts only. Each global file (~19 MB) is reduced to a 98–121°E, 0.5°S–8.5°N window and deleted. | 2026-11-14 |
 | Boundary source and licence | geoBoundaries gbOpen MYS ADM1 (MYS-ADM1-15666254, 16 units, year represented 2017), from OpenStreetMap; **ODbL 1.0** (attribution required; derived data stays ODbL). Neighbouring land: Natural Earth 50m, public domain. | geoboundaries.org API, 2026-11-14 |
 | Grid cells per region | Touched (area-equivalent) cells: Johor 213 (155.8) Ready; Kedah 117 (77.4) Ready; Kelantan 159 (121.3) Ready; Kuala Lumpur 6 (2.0) Limited; Labuan 5 (0.8) Limited; Melaka 25 (13.5) Limited; Negeri Sembilan 74 (54.2) Ready; Pahang 358 (294.2) Ready; Penang 20 (8.6) Limited; Perak 219 (169.7) Ready; Perlis 15 (6.7) Limited; Putrajaya 4 (0.4) Limited; Sabah 736 (604.2) Ready; Sarawak 1158 (1006.7) Ready; Selangor 98 (64.6) Ready; Terengganu 152 (104.9) Ready. | `aggregate.py`, 2026-11-14 |
+| MAIAC AOD product | MCD19A2 Collection 6.1 (MAIAC), 550 nm, via Earth Engine `MODIS/061/MCD19A2_GRANULES`, DOI 10.5067/MODIS/MCD19A2.061, NASA LP DAAC. Processed in Colab (dataset owner) to monthly state means with `valid` (fraction of state pixels with ≥ 1 qualifying retrieval) and `obs` (mean qualifying retrievals per pixel). | CSV sha256 recorded in each series file, 2026-11-15 |
+| MAIAC record and gaps | 2000-03 to 2025-09, 16 states × 307 months, no duplicates; 7 null AOD months (KL 2, Putrajaya 5, all with `valid` = 0). | `maiac_csv_to_series.py`, 2026-11-15 |
+| MAIAC pixels and readiness | Pixels: Sarawak 144,804; Sabah 86,628; Pahang 42,276; Perak 24,359; Johor 22,419; Kelantan 17,376; Terengganu 15,052; Kedah 11,089; Selangor 9,270; Negeri Sembilan 7,786; Melaka 1,949; Penang 1,230; Perlis 955; KL 285; Labuan 110; Putrajaya 56. All **Limited**: months with ≥ 80% of pixels covered range 0.7% (Johor) to 65.8% (Labuan). No month removed for low coverage. | Earth Engine counts + `maiac_csv_to_series.py`, 2026-11-15 |
 | Valid-month coverage per region | 333 of 333 months valid (100%) in every state under the 80%-valid-area rule. | `aggregate.py`, 2026-11-14 |
 
 ---
@@ -398,4 +415,6 @@ A judge can: open the deployed site with no account; select a truly supported re
 - Decide: default analysis period. The record starts in 1998 (TRMM era); constellation change around 2014 is disclosed but not modelled.
 - Context registry `data/context/registry.json` holds metadata only for `fish_landings` and `crops_state` (checked on data.gov.my 2026-11-14); no context values are ingested yet.
 - Decide: whether to add a "Malaysia (nationwide)" region, and whether NO₂ becomes a stretch variable (TROPOMI is ESA; NASA's OMI covers 2004–present).
+- Haze (MAIAC AOD, MCD19A2 v6.1) is live, all 16 states Limited (section 9 and 13). Rebuild: `python scripts/catalogue/maiac_csv_to_series.py <csv>` then `python scripts/catalogue/import_series.py maiac-aod-monthly`. Low-coverage months are kept and flagged, never dropped (decided 2026-11-15). Still to decide: whether to add AERONET (USM_Penang) agreement to Sources & methods, and whether the landing should show Haze as "Limited" instead of selectable without a tag.
+- FIRMS monthly CSVs (MODIS 2000-11–2026-08, VIIRS 2012-01–2026-07, 16 states + 5 Indonesian provinces) are received but not yet in the repo; planned as a "Context only" clue on the period page.
 - Blockers: (add here during the build)

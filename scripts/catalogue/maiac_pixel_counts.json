@@ -1,0 +1,6 @@
+{
+  "_source": "Google Earth Engine: count of MODIS/061/MCD19A2_GRANULES (Optical_Depth_055) pixels inside each geoBoundaries MYS ADM1 state, reported by the dataset owner 2026-11-15.",
+  "selangor": 9270, "johor": 22419, "kuala-lumpur": 285, "melaka": 1949, "negeri-sembilan": 7786,
+  "sabah": 86628, "sarawak": 144804, "kelantan": 17376, "putrajaya": 56, "terengganu": 15052,
+  "pahang": 42276, "kedah": 11089, "perlis": 955, "perak": 24359, "penang": 1230, "labuan": 110
+}

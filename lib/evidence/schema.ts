@@ -65,6 +65,10 @@ export const CatalogueProductSchema = ProductSchema.extend({
   recordStart: YearMonthSchema,
   recordEnd: YearMonthSchema,
   caveats: z.array(z.string()),
+  /** How a regional monthly value is made. Absent: area-weighted grid-cell mean (IMERG). */
+  aggregationMethod: z.string().min(1).optional(),
+  /** When a month counts as valid. Absent: at least 80% of the area has data (IMERG). */
+  validMonthRule: z.string().min(1).optional(),
   citationId: Id,
 });
 export type CatalogueProduct = z.infer<typeof CatalogueProductSchema>;
@@ -116,7 +120,10 @@ export const RegionVariableReadinessSchema = z.object({
   readiness: ReadinessSchema,
   reason: z.string().optional(),
   gridCellCount: z.number().int().nonnegative().optional(),
+  /** Share of months with a value (data availability). */
   validMonthFraction: z.number().min(0).max(1).optional(),
+  /** Share of months whose retrievals covered at least 80% of the region (spatial coverage quality), when it differs from availability. */
+  highCoverageMonthFraction: z.number().min(0).max(1).optional(),
   validPeriod: PeriodSchema.optional(),
   seriesPath: z.string().optional(),
 });
@@ -200,6 +207,8 @@ export const SeriesPointSchema = z.object({
   date: YearMonthSchema,
   value: z.number().nullable(),
   validFraction: z.number().min(0).max(1).optional(),
+  /** Mean number of qualifying retrievals per sampled pixel (MAIAC); metadata only. */
+  obs: z.number().nonnegative().optional(),
 });
 
 export const CoverageSchema = z

@@ -19,7 +19,7 @@ export interface VariableColor {
 /** Literal class names so Tailwind generates them. */
 export const VARIABLE_COLORS: Record<string, VariableColor> = {
   precipitation: { textClass: "text-var-rain", fill: "#4164FF", tint: "#E3E9FF", wash: "#F4F6FF" },
-  haze: { textClass: "text-var-haze", fill: "#6B7280", tint: "#ECEDF0", wash: "#F6F7F8" },
+haze: { textClass: "text-var-haze", fill: "#6B7280", tint: "#D1D5DB", wash: "#F3F4F6" },
   "soil-moisture": { textClass: "text-var-moisture", fill: "#0D7F81", tint: "#DCEFEF", wash: "#F1F8F8" },
   "air-temperature": { textClass: "text-var-heat", fill: "#CC4317", tint: "#FFE4DA", wash: "#FFF5F1" },
 };

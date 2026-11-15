@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "@/lib/analysis";
 import type { Readiness } from "@/lib/evidence/schema";
-import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN } from "@/lib/explore/format";
+import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN, unitDigits } from "@/lib/explore/format";
 import { Card } from "@/components/ui/Card";
 import type { VariableColor } from "@/components/variable/variableColors";
 
@@ -15,6 +15,9 @@ export function StatCards({
   units,
   gridCellCount,
   readiness,
+  limitedReason,
+  validMonthRule,
+  lowCoverage = 0,
   color,
   headingClassName = "font-bold",
 }: {
@@ -22,46 +25,50 @@ export function StatCards({
   units: string;
   gridCellCount?: number;
   readiness: Readiness;
+  /** Why the region is Limited (from the catalogue). Absent: the rainfall small-state wording. */
+  limitedReason?: string;
+  /** When a month counts (from the product). Absent: the rainfall 80%-of-area rule. */
+  validMonthRule?: string;
+  /** Months in the period with a value but under 80% spatial coverage. */
+  lowCoverage?: number;
   color: Pick<VariableColor, "fill" | "tint">;
   headingClassName?: string;
 }) {
   const tested = result.status === "ok" && result.slopePerYear !== undefined && result.pValue !== undefined;
   const verdict = VERDICT_PLAIN[result.verdict];
-  const direction = result.verdict === "significant_increase" ? "up" : result.verdict === "significant_decrease" ? "down" : "flat";
   const card = { color, headingClassName };
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <StatCard {...card} icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="How fast is it changing?">
-        {tested ? (
+      <StatCard {...card} icon={<TrendIcon direction={tested && result.slopePerYear! < 0 ? "down" : "up"} />} title="How fast is it changing?" value={
+        tested ? (
+          <p className="font-mono text-2xl font-medium tracking-tight">
+            {formatSigned(perDecade(result.slopePerYear!), unitDigits(units))}
+            <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted">No rate: {result.reason}</p>
+        )
+      }>
+        {tested && (
           <>
-            <p className="font-mono text-2xl font-medium tracking-tight">
-              {formatSigned(perDecade(result.slopePerYear!))}
-              <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units} / decade</span>
-            </p>
             <p className="mt-2 text-sm">{rateSentence(result, units)}</p>
             <Method>
               Sen&apos;s slope on deseasonalized anomalies
               {result.slopeCI95 && (
                 <>
-                  {" "}· 95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]))}</span> to{" "}
-                  <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]))}</span>
+                  {" "}· 95% CI <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[0]), unitDigits(units))}</span> to{" "}
+                  <span className="font-mono">{formatSigned(perDecade(result.slopeCI95[1]), unitDigits(units))}</span>
                 </>
               )}
             </Method>
           </>
-        ) : (
-          <p className="text-sm text-muted">No rate: {result.reason}</p>
         )}
       </StatCard>
 
-      <StatCard {...card} icon={<ShieldIcon />} title="Is the change real?">
-        <p className="flex items-center gap-2 text-xl font-bold">
-          <span aria-hidden="true" className="font-mono text-base text-muted">
-            {direction === "up" ? "▲" : direction === "down" ? "▼" : "◆"}
-          </span>
-          {verdict.label}
-        </p>
+      <StatCard {...card} icon={<ShieldIcon />} title="Is the change real?" value={
+        <p className="text-xl font-bold">{verdict.label}</p>
+      }>
         {verdict.note && <p className="mt-1 text-sm text-muted">{verdict.note}</p>}
         <p className="mt-2 text-sm">{tested ? significanceSentence(result) : result.reason}</p>
         {tested && (
@@ -71,20 +78,33 @@ export function StatCards({
         )}
       </StatCard>
 
-      <StatCard {...card} icon={<DatabaseIcon />} title="How complete is the data?">
+      <StatCard {...card} icon={<DatabaseIcon />} title="How complete is the data?" value={
         <p className="font-mono text-2xl font-medium tracking-tight">
           {result.coverage.valid}
           <span className="text-muted"> / {result.coverage.expected}</span>
-          <span className="ml-1.5 font-sans text-sm font-normal text-muted">months valid</span>
+          <span className="ml-1.5 font-sans text-sm font-normal text-muted">{validMonthRule ? "months with data" : ""}</span>
         </p>
-        <p className="mt-2 text-sm">{coverageSentence(result.coverage)}</p>
+      }>
+        <p className="mt-2 text-sm">
+          {validMonthRule ? coverageSentence(result.coverage).replace("valid data", "a value") : coverageSentence(result.coverage)}
+        </p>
+        {lowCoverage > 0 && (
+          <p className="mt-2 flex items-start gap-1.5 text-sm">
+            <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-warn" />
+            <span>
+              Low coverage: in <span className="font-mono">{lowCoverage}</span> of these months, retrievals covered less than 80% of the state.
+              Read those months with caution.
+            </span>
+          </p>
+        )}
         {readiness === "limited" && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm">
-            <span aria-hidden="true" className="size-2 rounded-full bg-warn" /> Limited coverage: a small state, so few satellite grid cells
+          <p className="mt-2 flex items-start gap-1.5 text-sm">
+            <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-warn" />
+            <span>Limited: {limitedReason ?? "a small state, so few satellite grid cells"}</span>
           </p>
         )}
         <Method>
-          A month counts if at least 80% of the state&apos;s area has data
+          {validMonthRule ?? <>A month counts if at least 80% of the state&apos;s area has data</>}
           {gridCellCount !== undefined && (
             <>
               {" "}· <span className="font-mono">{gridCellCount}</span> grid cells
@@ -105,23 +125,26 @@ function StatCard({
   title,
   color,
   headingClassName,
+  value,
   children,
 }: {
   icon: ReactNode;
   title: string;
   color: Pick<VariableColor, "fill" | "tint">;
   headingClassName: string;
+  value: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Card className="!p-5">
-      <div className="flex items-center gap-3">
+    <Card className="min-w-0 !p-5">
+      <h3 className={`${headingClassName} text-xl leading-snug`}>{title}</h3>
+      <div className="mt-4 flex items-center gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg" style={{ background: color.tint, color: color.fill }}>
           {icon}
         </span>
-        <h3 className={headingClassName}>{title}</h3>
+        <div className="min-w-0 flex-1 break-words">{value}</div>
       </div>
-      <div className="mt-4">{children}</div>
+      {children}
     </Card>
   );
 }

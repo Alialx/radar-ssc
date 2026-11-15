@@ -68,6 +68,29 @@ describe("validateInvestigationState", () => {
     expect(validateInvestigationState(input)).toEqual({ ok: false, reason });
   });
 
+  it("accepts a compatible second region and reopens the comparison", () => {
+    const result = validateInvestigationState({ ...valid, compareRegionId: "terengganu" });
+    expect(result).toEqual({ ok: true, state: { variableId: "precipitation", regionId: "pahang", compareRegionId: "terengganu", period: { start: "2005-01", end: "2020-12" } } });
+    if (!result.ok) throw new Error("expected valid");
+    expect(analysisPath(result.state)).toBe("/compare?variable=precipitation&a=pahang&b=terengganu&from=2005-01&to=2020-12");
+    expect(defaultTitle(result.state)).toBe("Rainfall: Pahang vs Terengganu, Jan 2005 – Dec 2020");
+  });
+
+  it("treats an empty second region as a single-region analysis", () => {
+    for (const compareRegionId of ["", null, undefined]) {
+      const result = validateInvestigationState({ ...valid, compareRegionId });
+      expect(result.ok && result.state.compareRegionId).toBe(undefined);
+    }
+  });
+
+  it.each([
+    [{ ...valid, compareRegionId: "atlantis" }, "Unknown second region."],
+    [{ ...valid, compareRegionId: "pahang" }, "Choose two different regions."],
+    [{ ...valid, compareRegionId: 42 }, "Unknown second region."],
+  ])("rejects comparison %o", (input, reason) => {
+    expect(validateInvestigationState(input)).toEqual({ ok: false, reason });
+  });
+
   it("builds a readable default title", () => {
     const result = validateInvestigationState(valid);
     if (!result.ok) throw new Error("expected valid");

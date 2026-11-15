@@ -57,9 +57,10 @@ describe("landing options", () => {
   it("has the four variables in order, with catalogue readiness", () => {
     expect(variables.map((v) => v.chipLabel)).toEqual(["Rainfall", "Haze", "Moisture", "Temperature"]);
     expect(variables.map((v) => v.word)).toEqual(["rainfall", "haze", "moisture", "temperature"]);
-    expect(variables.map((v) => v.ready)).toEqual([true, false, false, false]);
+    expect(variables.map((v) => v.ready)).toEqual([true, true, false, false]); // Haze is Limited, which is selectable
     expect(variables[0].href).toBe("/explore/precipitation");
-    expect(variables[1].href).toBe("/explore");
+    expect(variables[1].href).toBe("/explore/haze");
+    expect(variables[2].href).toBe("/explore");
   });
 
   it("has the eight featured states with self-hosted emoji files", () => {

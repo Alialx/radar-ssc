@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink, X } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -100,7 +100,7 @@ export function VariableDetails({ entry, reduced, className = "" }: { entry: Var
       {product && entry.selectable ? (
         <>
           <motion.dl variants={fade} className="grid w-full grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
-            <Detail term="Product" value={`${product.collection} V${product.version}`} mono />
+            <Detail term="Product" value={`${product.collection} V${product.version}`} href={product.sourceUrl} mono />
             <Detail term="Provider" value={product.provider} />
             <Detail term="Measurement" value={MEASUREMENT[product.measurementType]} />
             <Detail term="Units" value={product.displayUnits} mono />
@@ -122,8 +122,13 @@ export function VariableDetails({ entry, reduced, className = "" }: { entry: Var
             </motion.div>
           )}
 
-          <motion.div variants={fade} className="w-full border-t border-line pt-5">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted">Citations</h3>
+          <motion.details variants={fade} className="group w-full border-t border-line pt-5">
+            <summary className="cursor-pointer list-none rounded-sm text-xs font-medium uppercase tracking-wider text-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-selected [&::-webkit-details-marker]:hidden">
+              <span className="inline-flex items-center gap-2">
+                Citations
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+              </span>
+            </summary>
             <ul className="mx-auto mt-3 max-w-lg space-y-3 text-sm">
               <li>
                 <p className="font-medium">{entry.citations[0]?.label ?? product.name}</p>
@@ -138,12 +143,9 @@ export function VariableDetails({ entry, reduced, className = "" }: { entry: Var
                     </>
                   )}
                 </p>
-                <a href={product.sourceUrl} className="mt-1 inline-block text-selected underline-offset-2 hover:underline" target="_blank" rel="noreferrer">
-                  Dataset page at {product.provider}
-                </a>
               </li>
             </ul>
-          </motion.div>
+          </motion.details>
 
           {entry.suggestedQuestion && (
             <motion.p variants={fade} className="text-sm text-muted">
@@ -179,11 +181,19 @@ export function VariableDetails({ entry, reduced, className = "" }: { entry: Var
   );
 }
 
-function Detail({ term, value, mono }: { term: string; value: string; mono?: boolean }) {
+function Detail({ term, value, mono, href }: { term: string; value: string; mono?: boolean; href?: string }) {
   return (
     <div>
       <dt className="text-xs text-muted">{term}</dt>
-      <dd className={`mt-0.5 ${mono ? "font-mono text-[13px]" : ""}`}>{value}</dd>
+      <dd className={`mt-0.5 ${mono ? "font-mono text-[13px]" : ""}`}>
+        {href ? (
+          <a href={href} className="text-selected underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-selected" target="_blank" rel="noreferrer">
+            {value}
+            <ExternalLink className="ml-1 inline-block size-3 align-super" aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : value}
+      </dd>
     </div>
   );
 }

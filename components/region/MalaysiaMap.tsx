@@ -92,6 +92,10 @@ export interface MalaysiaMapProps {
   mode?: "pick" | "context";
   /** Context mode: neighbouring states with data, drawn in the light tint. */
   neighbourIds?: string[];
+  /** Comparison: the second region, filled and labelled like the selected one. */
+  compareId?: string;
+  /** Overrides the selected / compared fills (comparison uses the series colours). */
+  fills?: { selected: string; compare: string };
   className?: string;
 }
 
@@ -105,6 +109,8 @@ export function MalaysiaMap({
   onViewChange,
   mode = "pick",
   neighbourIds = [],
+  compareId,
+  fills,
   className = "",
 }: MalaysiaMapProps) {
   const reduced = useReducedMotion() ?? false;
@@ -141,7 +147,10 @@ export function MalaysiaMap({
   // until the user picks a view.
   const small = useSyncExternalStore(subscribeSmall, isSmall, () => false);
   const [picked, setScope] = useState<Scope | null>(null);
-  const contextScope = mode === "context" ? byId.get(selectedId ?? "")?.landmass : undefined;
+  const selectedLandmass = byId.get(selectedId ?? "")?.landmass;
+  const compareLandmass = compareId ? byId.get(compareId)?.landmass : undefined;
+  const contextScope: Scope | undefined =
+    mode !== "context" ? undefined : compareLandmass && compareLandmass !== selectedLandmass ? "all" : selectedLandmass;
   const scope: Scope = picked ?? contextScope ?? (small ? "peninsular" : "all");
   const target = useMemo(() => geo.viewFor(scope), [geo, scope]);
 
@@ -214,7 +223,8 @@ export function MalaysiaMap({
 
   const active = hover?.id ?? highlightId ?? null;
   const fillFor = (r: RegionEntry | undefined, id: string): { fill: string; fillOpacity: number } => {
-    if (id === selectedId) return { fill: color.fill, fillOpacity: 1 };
+    if (id === selectedId) return { fill: fills?.selected ?? color.fill, fillOpacity: 1 };
+    if (id === compareId) return { fill: fills?.compare ?? "var(--color-compare)", fillOpacity: 1 };
     if (!r || r.readiness === "coming_soon") return { fill: "var(--color-wash)", fillOpacity: 1 };
     if (id === active) return { fill: color.fill, fillOpacity: 0.4 };
     if (mode === "context") return { fill: neighbourIds.includes(id) && r.selectable ? color.tint : "var(--color-surface)", fillOpacity: 1 };
@@ -227,7 +237,7 @@ export function MalaysiaMap({
   const pxPerUnit = Math.min(box.w / target[2], box.h / target[3]);
   const font = (px: number) => px / pxPerUnit;
   const labelZoom = scope === "all" ? 0 : 7; // detail labels (Brunei, Singapore, minor seas) only when zoomed in
-  const selectedShape = geo.stateShapes.find((s) => s.id === selectedId);
+  const labelledShapes = geo.stateShapes.filter((s) => (s.id === selectedId || s.id === compareId) && byId.get(s.id));
   const tooltipRegion = hover ? byId.get(hover.id) : undefined;
   const hasSoon = regions.some((r) => r.readiness === "coming_soon");
   const hasLimited = regions.some((r) => r.readiness === "limited");
@@ -254,7 +264,10 @@ export function MalaysiaMap({
             const r = byId.get(s.id);
             const { fill, fillOpacity } = fillFor(r, s.id);
             const selected = s.id === selectedId;
-            const label = r ? `${r.name}, ${READINESS_TEXT[r.readiness]}${r.selectable ? "" : `: ${r.reason ?? "not available"}`}${selected ? ", selected" : ""}` : s.id;
+            const compared = s.id === compareId;
+            const label = r
+              ? `${r.name}, ${READINESS_TEXT[r.readiness]}${r.selectable ? "" : `: ${r.reason ?? "not available"}`}${selected ? ", selected" : compared ? ", compared" : ""}`
+              : s.id;
             return (
               <path
                 key={s.id}
@@ -265,9 +278,9 @@ export function MalaysiaMap({
                   fill,
                   fillOpacity,
                   outline: "none", // the stroke below is the focus indicator
-                  stroke: s.id === ringId ? "var(--color-ink)" : selected ? color.fill : "var(--color-line-strong)",
+                  stroke: s.id === ringId ? "var(--color-ink)" : selected || compared ? fill : "var(--color-line-strong)",
                 }}
-                strokeWidth={s.id === ringId ? 2.5 : selected ? 1.5 : 0.8}
+                strokeWidth={s.id === ringId ? 2.5 : selected || compared ? 1.5 : 0.8}
                 strokeDasharray={mode === "pick" && r?.readiness === "limited" && !selected ? "3 2" : undefined}
                 vectorEffect="non-scaling-stroke"
                 tabIndex={0}
@@ -313,9 +326,9 @@ export function MalaysiaMap({
         </g>
 
         <AnimatePresence>
-          {selectedShape && byId.get(selectedShape.id) && (
+          {labelledShapes.map((shape) => (
             <motion.g
-              key={selectedShape.id}
+              key={shape.id}
               aria-hidden="true"
               initial={reduced ? false : { opacity: 0, y: font(6) }}
               animate={{ opacity: 1, y: 0 }}
@@ -324,15 +337,15 @@ export function MalaysiaMap({
               style={{ pointerEvents: "none" }}
             >
               <text
-                x={(selectedShape.bounds[0][0] + selectedShape.bounds[1][0]) / 2}
-                y={selectedShape.bounds[0][1] - font(8)}
+                x={(shape.bounds[0][0] + shape.bounds[1][0]) / 2}
+                y={shape.bounds[0][1] - font(8)}
                 textAnchor="middle"
                 style={{ fill: "var(--color-ink)", fontSize: font(15), fontWeight: 700, paintOrder: "stroke", stroke: "var(--color-surface)", strokeWidth: font(4) }}
               >
-                {byId.get(selectedShape.id)!.name}
+                {byId.get(shape.id)!.name}
               </text>
             </motion.g>
-          )}
+          ))}
         </AnimatePresence>
       </svg>
 

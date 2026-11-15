@@ -17,10 +17,11 @@ export function DiscoverHero({ variables, states }: { variables: DiscoverVariabl
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    // Fills the viewport below the 4rem header and centres the hero vertically.
+    // Fills the viewport below the 4rem header, less ~8rem so the Radar Agent
+    // section's heading peeks in underneath (a cue to scroll), and centres the hero.
     <div
       ref={containerRef}
-      className="relative mx-auto flex min-h-[calc(100dvh-4rem)] w-full min-w-0 max-w-6xl flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-20"
+      className="relative mx-auto flex min-h-[calc(100dvh-12rem)] w-full min-w-0 max-w-6xl flex-col items-center justify-center px-4 py-14 text-center sm:px-6 sm:py-20"
     >
         <DiscoveryTagline
           variables={variables}
