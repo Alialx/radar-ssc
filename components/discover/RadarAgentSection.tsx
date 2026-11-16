@@ -33,12 +33,12 @@ interface Phrase {
 // Placed around the pill (which covers roughly 28–72% × 38–62% on desktop),
 // balanced left/right and above/below rather than on a grid.
 const PHRASES: Phrase[] = [
-  { text: "Why does this happen?", at: [33, 13], mobile: [32, 9], rotate: -6, depth: "front", size: "lg", near: true, drift: { dx: 2, dy: -6, dur: 9, delay: -1 } },
-  { text: "Suggest more", at: [70, 6], mobile: null, rotate: 4, depth: "back", size: "md", fade: true, drift: { dx: -3, dy: -4, dur: 11, delay: -4 } },
+  { text: "How complete is the data?", at: [33, 13], mobile: [32, 9], rotate: -6, depth: "front", size: "lg", near: true, drift: { dx: 2, dy: -6, dur: 9, delay: -1 } },
+  { text: "Try another period", at: [70, 6], mobile: null, rotate: 4, depth: "back", size: "md", fade: true, drift: { dx: -3, dy: -4, dur: 11, delay: -4 } },
   { text: "Is this trend significant?", at: [73, 26], mobile: [66, 22], rotate: -3, depth: "front", size: "lg", near: true, drift: { dx: -2, dy: -7, dur: 10, delay: -6 } },
   { text: "What does this mean?", at: [14, 31], mobile: [30, 31], rotate: -2, depth: "back", size: "sm", fade: true, drift: { dx: 3, dy: -5, dur: 12, delay: -2 } },
   { text: "Compare regions", at: [11, 54], mobile: [74, 69], rotate: -4, depth: "back", size: "md", near: true, drift: { dx: 2, dy: -4, dur: 10.5, delay: -7 } },
-  { text: "Find related trends", at: [88, 57], mobile: null, rotate: 6, depth: "back", size: "sm", fade: true, drift: { dx: -2, dy: -5, dur: 13, delay: -3 } },
+  { text: "Is the record long enough?", at: [88, 57], mobile: null, rotate: 6, depth: "back", size: "sm", fade: true, drift: { dx: -2, dy: -5, dur: 13, delay: -3 } },
   { text: "Explain this pattern", at: [27, 79], mobile: [30, 76], rotate: 3, depth: "front", size: "md", near: true, drift: { dx: -3, dy: -6, dur: 9.5, delay: -5 } },
   { text: "What should I explore next?", at: [65, 86], mobile: [56, 90], rotate: 5, depth: "front", size: "lg", drift: { dx: 2, dy: -8, dur: 11.5, delay: -8 } },
 ];
@@ -121,7 +121,7 @@ export function RadarAgentSection() {
           From questions to insights, Radar guides every step of your investigation.
         </p>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted">
-          Explore patterns, uncover meaningful trends, and understand the local context behind environmental change—with an AI agent that helps you ask
+          Explore patterns, test whether trends are real, and see the local context around environmental change, with an agent that helps you ask
           better questions.
         </p>
       </motion.div>

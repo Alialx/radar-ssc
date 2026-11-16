@@ -12,18 +12,17 @@ const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["lati
 /** How Radar computes trends and where every number comes from. Product facts are read from the catalogue. */
 export default function MethodsPage() {
   const product = getProduct("imerg-monthly")!;
+  const haze = getProduct("maiac-aod-monthly")!;
   const record = readinessFor(SUGGESTED_REGION_ID, "precipitation").validPeriod;
-  const counts = { ready: 0, limited: 0 };
-  for (const r of catalogue.regions) {
-    const readiness = readinessFor(r.id, "precipitation").readiness;
-    if (readiness === "ready" || readiness === "limited") counts[readiness] += 1;
-  }
-  const citations = [getCitation(product.citationId), getCitation("geoboundaries-mys-adm1")].filter((c) => c !== undefined);
+  const hazeRecord = readinessFor(SUGGESTED_REGION_ID, "haze").validPeriod;
+  const counts = readinessCounts("precipitation");
+  const hazeCounts = readinessCounts("haze");
+  const citations = [getCitation(product.citationId), getCitation(haze.citationId), getCitation("geoboundaries-mys-adm1")].filter((c) => c !== undefined);
 
   return (
     <div className={interTight.variable}>
       <InfoPage eyebrow="Methods" title="How Radar finds a trend" intro="Every number comes from code, never from the AI. Here is the data, the test and what it cannot tell you.">
-        <InfoSection title="The data">
+        <InfoSection title="Rainfall data">
           <p>Monthly rainfall from NASA&apos;s satellite record, averaged over each Malaysian state.</p>
           <FactGrid
             facts={[
@@ -32,12 +31,33 @@ export default function MethodsPage() {
               { label: "Grid", value: `${product.spatialResolution} cells (about 11 km), ${product.cadence}` },
               { label: "Units", value: `${product.displayUnits}: ${product.unitConversion}` },
               { label: "State boundaries", value: "geoBoundaries ADM1 (ODbL 1.0)" },
-              { label: "States", value: `${counts.ready} Ready, ${counts.limited} Limited` },
+              { label: "States", value: statesText(counts) },
             ]}
           />
         </InfoSection>
 
-        <InfoSection title="From grid to state">
+        <InfoSection title="Haze data">
+          <p>
+            Monthly aerosol optical depth (AOD) from NASA&apos;s MODIS satellites, averaged over each state. AOD measures aerosols in the whole air
+            column, not the air people breathe, so Radar never reads it as air quality.
+          </p>
+          <FactGrid
+            facts={[
+              { label: "Product", value: `${haze.provider}, ${haze.collection} V${haze.version} (MAIAC)` },
+              { label: "Record", value: <span className="font-mono">{hazeRecord ? formatPeriod(hazeRecord) : "—"}</span> },
+              { label: "Grid", value: `${haze.spatialResolution} pixels, ${haze.cadence}` },
+              { label: "Units", value: `${haze.displayUnits} at 550 nm (no units)` },
+              { label: "State value", value: haze.aggregationMethod ?? "—" },
+              { label: "States", value: statesText(hazeCounts) },
+            ]}
+          />
+          <p>
+            Clouds hide much of each state in most months. Months where retrievals covered less than 80% of the state are kept and flagged, never
+            dropped, so every state is <strong>Limited</strong> for haze.
+          </p>
+        </InfoSection>
+
+        <InfoSection title="From grid to state (rainfall)">
           <p>
             Each state&apos;s value is the area-weighted mean of the grid cells it overlaps, weighted by the overlapping fraction and the cosine of
             latitude. A month counts only if at least 80% of the state&apos;s area has data; otherwise it is left out, never filled in.
@@ -76,13 +96,17 @@ export default function MethodsPage() {
         </InfoSection>
 
         <InfoSection title="Limitations">
-          <ul className="mx-auto max-w-md list-disc space-y-2 pl-5 text-left">
-            {product.caveats.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-            <li>A trend shows that something changed, not why. Radar never claims a cause.</li>
-            <li>Local context datasets (data.gov.my) frame a result; they are not evidence of a cause.</li>
-          </ul>
+          <h3 className="font-medium">Rainfall</h3>
+          <CaveatList items={product.caveats} />
+          <h3 className="font-medium">Haze</h3>
+          <CaveatList items={haze.caveats} />
+          <h3 className="font-medium">Every result</h3>
+          <CaveatList
+            items={[
+              "A trend shows that something changed, not why. Radar never claims a cause.",
+              "Local context datasets (data.gov.my) frame a result; they are not evidence of a cause.",
+            ]}
+          />
         </InfoSection>
 
         <InfoSection title="Sources">
@@ -94,14 +118,39 @@ export default function MethodsPage() {
                 </a>
               </li>
             ))}
-            <li>
-              <a href={product.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-selected">
-                Dataset page at {product.provider}
-              </a>
-            </li>
+            {[product, haze].map((p) => (
+              <li key={p.id}>
+                <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-selected">
+                  {p.collection} dataset page at {p.provider}
+                </a>
+              </li>
+            ))}
           </ul>
         </InfoSection>
       </InfoPage>
     </div>
+  );
+}
+
+function readinessCounts(variableId: string): { ready: number; limited: number } {
+  const counts = { ready: 0, limited: 0 };
+  for (const r of catalogue.regions) {
+    const readiness = readinessFor(r.id, variableId).readiness;
+    if (readiness === "ready" || readiness === "limited") counts[readiness] += 1;
+  }
+  return counts;
+}
+
+function statesText({ ready, limited }: { ready: number; limited: number }): string {
+  return [ready && `${ready} Ready`, limited && `${limited} Limited`].filter(Boolean).join(", ");
+}
+
+function CaveatList({ items }: { items: string[] }) {
+  return (
+    <ul className="mx-auto max-w-md list-disc space-y-2 pl-5 text-left">
+      {items.map((c) => (
+        <li key={c}>{c}</li>
+      ))}
+    </ul>
   );
 }

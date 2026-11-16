@@ -33,6 +33,7 @@ export function VariableChips({
             >
               <VariableIcon id={v.id} className={`size-4 ${active ? v.colorClass : ""}`} />
               {v.chipLabel}
+              {!v.ready && <span className="rounded-full bg-wash px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">Soon</span>}
             </button>
           </li>
         );

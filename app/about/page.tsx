@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "About Radar" };
 const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], weight: ["800"] });
 
 const STEPS = [
-  { title: "Pick a variable", body: "Start with monthly rainfall from NASA satellites." },
+  { title: "Pick a variable", body: "Monthly rainfall or haze, both from NASA satellites." },
   { title: "Pick a state", body: "Choose one of Malaysia's 16 states and territories on the map." },
   { title: "Pick a period", body: "Slide over the record. Radar checks it is long enough to test." },
   { title: "Read the evidence", body: "See the trend, whether it is significant, and a plain summary." },
