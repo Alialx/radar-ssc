@@ -145,9 +145,12 @@ def aggregate_region(region_id: str, polygon, months, cube, lon, lat) -> dict:
     ready = effective >= READY_MIN_CELLS and valid_share >= READY_MIN_VALID
     reasons = []
     if effective < READY_MIN_CELLS:
-        reasons.append(f"covers only about {effective:.0f} of the 0.1° grid cells (Ready needs at least {READY_MIN_CELLS})")
+        reasons.append(
+            f"Covers about {effective:.1f} grid cells' worth of area (Ready needs at least {READY_MIN_CELLS}), "
+            "so much of each 0.1° cell lies outside the state"
+        )
     if valid_share < READY_MIN_VALID:
-        reasons.append(f"{valid_share:.0%} valid months (Ready needs at least {READY_MIN_VALID:.0%})")
+        reasons.append(f"Only {valid_share:.0%} of months are valid (Ready needs at least {READY_MIN_VALID:.0%})")
     return {
         "regionId": region_id,
         "variableId": "precipitation",
@@ -162,7 +165,7 @@ def aggregate_region(region_id: str, polygon, months, cube, lon, lat) -> dict:
         "effectiveCellCount": round(effective, 1),
         "validMonthFraction": round(valid_share, 4),
         "readiness": "ready" if ready else "limited",
-        "reason": None if ready else "Limited: " + "; ".join(reasons) + ".",
+        "reason": None if ready else "; ".join(reasons) + ".",
         "period": {"start": months[0], "end": months[-1]},
         "series": series,
         "provenance": {

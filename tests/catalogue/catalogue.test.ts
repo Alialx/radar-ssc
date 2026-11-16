@@ -32,7 +32,11 @@ describe("real catalogue (NASA IMERG V07)", () => {
     for (const id of geometryIds) {
       const entry = readinessFor(id, "precipitation");
       expect(isSelectable(entry.readiness), id).toBe(true);
-      if (entry.readiness === "limited") expect(entry.reason, id).toMatch(/Limited/);
+      if (entry.readiness === "limited") {
+        // Shown beside a Limited badge, so no "Limited:" prefix; a sub-cell area reads "about 0.4", never "about 0".
+        expect(entry.reason, id).toMatch(/^Covers about \d+\.\d grid cells' worth of area \(Ready needs at least 20\)/);
+        expect(entry.reason, id).not.toMatch(/^Limited/);
+      }
     }
   });
 

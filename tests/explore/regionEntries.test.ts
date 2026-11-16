@@ -26,7 +26,7 @@ describe("region step data", () => {
         expect(e.validPeriod).toBeDefined();
         expect(e.recordMonths).toBeGreaterThan(0);
       }
-      if (e.readiness === "limited") expect(e.reason).toMatch(/Limited/);
+      if (e.readiness === "limited") expect(e.reason).toMatch(/grid cells' worth of area/);
     }
   });
 
