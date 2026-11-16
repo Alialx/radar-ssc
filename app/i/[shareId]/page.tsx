@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ComingSoon } from "@/components/layout/ComingSoon";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getRegion, getVariable } from "@/lib/catalogue";
@@ -27,27 +28,9 @@ async function Shared({ params }: Pick<PageProps<"/i/[shareId]">, "params">) {
   try {
     shared = await getSharedInvestigation(shareId);
   } catch {
-    return (
-      <Card>
-        <h1 className="text-2xl font-bold">Couldn&apos;t load this link</h1>
-        <p className="mt-2 text-muted">Saved investigations are unavailable right now. Please try again later.</p>
-        <ButtonLink href="/explore" className="mt-6">
-          Explore as a guest
-        </ButtonLink>
-      </Card>
-    );
+    return <ComingSoon />;
   }
-  if (!shared) {
-    return (
-      <Card>
-        <h1 className="text-2xl font-bold">Link not found</h1>
-        <p className="mt-2 text-muted">This investigation was deleted, or the link is incomplete.</p>
-        <ButtonLink href="/explore" className="mt-6">
-          Start exploring
-        </ButtonLink>
-      </Card>
-    );
-  }
+  if (!shared) return <ComingSoon />;
 
   const checked = validateInvestigationState({
     variableId: shared.variableId,
