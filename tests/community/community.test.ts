@@ -142,7 +142,8 @@ describe("community post mapping", () => {
 });
 
 describe("comparisons migration (0003)", () => {
-  const sql = readFileSync("supabase/migrations/0003_comparisons.sql", "utf8");
+  // Checkouts with core.autocrlf have CRLF line endings.
+  const sql = readFileSync("supabase/migrations/0003_comparisons.sql", "utf8").replace(/\r\n/g, "\n");
 
   it("adds an optional, validated second region to both tables", () => {
     for (const table of ["investigations", "community_posts"]) {
@@ -173,7 +174,8 @@ describe("comparisons migration (0003)", () => {
 });
 
 describe("community_posts migration (database-side rules)", () => {
-  const sql = readFileSync("supabase/migrations/0002_community_posts.sql", "utf8");
+  // Checkouts with core.autocrlf have CRLF line endings.
+  const sql = readFileSync("supabase/migrations/0002_community_posts.sql", "utf8").replace(/\r\n/g, "\n");
 
   it("enables row-level security with owner-only policies and no update or public table read", () => {
     expect(sql).toMatch(/alter table public\.community_posts enable row level security/);
