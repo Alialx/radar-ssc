@@ -47,6 +47,28 @@ describe("agent questions", () => {
     expect(none.question).toBe("Are any months missing?");
   });
 
+  it("describes kept low-coverage months for haze and never claims 80% coverage", () => {
+    const period = { start: "2010-01", end: "2020-12" };
+    const haze = (missing: boolean) =>
+      buildQuestions({
+        variableWord: "haze",
+        record,
+        period,
+        coverage: missing ? coverageOf(availability, { start: "2000-01", end: "2010-12" }) : coverageOf(availability, period),
+        missingMonths: missing ? ["2003-02", "2003-03"] : [],
+        context: [],
+        keepsLowCoverage: true,
+        lowCoverageMonths: 40,
+      }).find((q) => q.target === "coverage")!;
+    const none = haze(false);
+    expect(none.answer).toContain("have a value");
+    expect(none.answer).toContain("In 40 of the months with a value, retrievals covered less than 80% of the state");
+    expect(none.answer).not.toContain("over at least 80%");
+    const gap = haze(true);
+    expect(gap.answer).toContain("had no retrieval over the state at all");
+    expect(gap.answer).not.toContain("less than 80% of the state's area, so");
+  });
+
   it("answers the length question from the minimum-record rule", () => {
     const short = questionsFor({ start: "2015-01", end: "2019-12" }).find((q) => q.target === "check")!;
     expect(short.answer).toContain(`at least ${MIN_VALID_MONTHS} valid months`);

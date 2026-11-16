@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "@/lib/analysis";
 import type { Readiness } from "@/lib/evidence/schema";
+import { MIN_VALID_MONTHS } from "@/lib/analysis";
 import { coverageSentence, formatP, formatSigned, perDecade, rateSentence, significanceSentence, VERDICT_PLAIN, unitDigits } from "@/lib/explore/format";
 import { Card } from "@/components/ui/Card";
 import type { VariableColor } from "@/components/variable/variableColors";
@@ -14,6 +15,7 @@ export function StatCards({
   result,
   units,
   gridCellCount,
+  cellWord = "grid cells",
   readiness,
   limitedReason,
   validMonthRule,
@@ -24,8 +26,10 @@ export function StatCards({
   result: AnalysisResult;
   units: string;
   gridCellCount?: number;
+  /** "grid cells" or "pixels", from the product's resolution. */
+  cellWord?: string;
   readiness: Readiness;
-  /** Why the region is Limited (from the catalogue). Absent: the rainfall small-state wording. */
+  /** Why the region is Limited (from the catalogue). Absent: a generic small-state wording. */
   limitedReason?: string;
   /** When a month counts (from the product). Absent: the rainfall 80%-of-area rule. */
   validMonthRule?: string;
@@ -44,10 +48,10 @@ export function StatCards({
         tested ? (
           <p className="font-mono text-2xl font-medium tracking-tight">
             {formatSigned(perDecade(result.slopePerYear!), unitDigits(units))}
-            <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units}</span>
+            <span className="ml-1.5 font-sans text-sm font-normal text-muted">{units} per decade</span>
           </p>
         ) : (
-          <p className="text-sm text-muted">No rate: {result.reason}</p>
+          <p className="text-sm text-muted">Not estimated: a rate needs at least {MIN_VALID_MONTHS / 12} years of valid months.</p>
         )
       }>
         {tested && (
@@ -107,7 +111,7 @@ export function StatCards({
           {validMonthRule ?? <>A month counts if at least 80% of the state&apos;s area has data</>}
           {gridCellCount !== undefined && (
             <>
-              {" "}· <span className="font-mono">{gridCellCount}</span> grid cells
+              {" "}· <span className="font-mono">{gridCellCount.toLocaleString("en")}</span> {cellWord}
             </>
           )}
         </Method>

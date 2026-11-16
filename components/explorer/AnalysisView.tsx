@@ -7,7 +7,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { analyze, type MonthlyValue } from "@/lib/analysis";
 import { contextFor } from "@/lib/context";
 import type { CatalogueProduct, Citation, Period, RegionVariableReadiness } from "@/lib/evidence/schema";
-import { plainSummary } from "@/lib/explore/format";
+import { cellWord, plainSummary } from "@/lib/explore/format";
 import { formatPeriod, lowCoverageMonths } from "@/lib/explore/period";
 import type { RegionEntry } from "@/lib/explore/regionEntries";
 import { analysisUrl, compareUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
@@ -137,7 +137,14 @@ export function AnalysisView({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={`${HEADING} text-lg`}>Agent summary</h2>
       </div>
-      <p className="mt-3 leading-relaxed">{plainSummary(result, region.name, variable.label, units)}</p>
+      <p className="mt-3 leading-relaxed">
+        {plainSummary(result, region.name, variable.label, units, {
+          readiness: readiness.readiness,
+          lowCoverage,
+          keepsLowCoverage: product.validMonthRule !== undefined,
+        })}
+      </p>
+      <p className="mt-3 text-xs text-muted">Written by code from the computed results above. No AI is used for this summary.</p>
     </Card>
   );
 
@@ -233,8 +240,9 @@ export function AnalysisView({
               result={result}
               units={units}
               gridCellCount={readiness.gridCellCount}
+              cellWord={cellWord(product)}
               readiness={readiness.readiness}
-              limitedReason={product.validMonthRule ? readiness.reason : undefined}
+              limitedReason={readiness.reason}
               validMonthRule={product.validMonthRule}
               lowCoverage={lowCoverage}
               color={color}

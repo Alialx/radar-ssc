@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyze, MIN_VALID_MONTHS } from "@/lib/analysis";
-import { formatP, formatSigned, plainSummary } from "@/lib/explore/format";
+import { AOD_NOTE, cellWord, formatP, formatSigned, plainSummary } from "@/lib/explore/format";
 import { clampToRecord, coverageOf, isTestable, lowCoverageMonths, parsePeriod, periodPresets } from "@/lib/explore/period";
 import { syntheticSeries } from "../analysis/synthetic";
 
@@ -84,6 +84,25 @@ describe("plain summary (no-AI reading)", () => {
     expect(result.verdict).toBe("not_testable");
     expect(text).not.toMatch(/p [=<]/);
     expect(text).not.toContain("per decade");
+  });
+
+  it("discloses Limited readiness and low-coverage months, and says what AOD is", () => {
+    const result = analyze(series, record);
+    const limited = plainSummary(result, "Putrajaya", "Rainfall", "mm/month", { readiness: "limited" });
+    expect(limited).toContain("Putrajaya is Limited");
+    expect(limited).toContain("valid data");
+    const haze = plainSummary(result, "Johor", "Haze", "AOD", { readiness: "limited", lowCoverage: 305, keepsLowCoverage: true });
+    expect(haze).toContain("months had a value");
+    expect(haze).not.toContain("valid data");
+    expect(haze).toContain("In 305 of those months, retrievals covered less than 80% of Johor");
+    expect(haze).toContain(AOD_NOTE);
+    expect(haze).not.toMatch(/air quality/i);
+    expect(plainSummary(result, "Pahang", "Rainfall", "mm/month", { readiness: "ready" })).not.toMatch(/Limited|80%|aerosol/);
+  });
+
+  it("names pixels for km-scale products and grid cells for gridded ones", () => {
+    expect(cellWord({ spatialResolution: "1 km" })).toBe("pixels");
+    expect(cellWord({ spatialResolution: "0.1°" })).toBe("grid cells");
   });
 
   it("never prints a negative zero", () => {

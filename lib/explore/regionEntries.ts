@@ -4,9 +4,10 @@
  * from the catalogue only; nothing is computed from the series.
  */
 import regionsGeoJson from "@/data/regions/malaysia-adm1.geo.json";
-import { catalogue, getRegion, isSelectable, readinessFor, SUGGESTED_REGION_ID } from "@/lib/catalogue";
+import { catalogue, getProduct, getRegion, getVariable, isSelectable, readinessFor, SUGGESTED_REGION_ID } from "@/lib/catalogue";
 import { stateEmojiSrc } from "@/lib/catalogue/stateEmoji";
 import type { Period, Readiness } from "@/lib/evidence/schema";
+import { cellWord } from "@/lib/explore/format";
 import { monthsInclusive } from "@/lib/utils/dates";
 
 export type Landmass = "peninsular" | "borneo";
@@ -24,6 +25,8 @@ export interface RegionEntry {
   /** Why the region is Limited or Coming soon. */
   reason?: string;
   gridCellCount?: number;
+  /** "grid cells" or "pixels", from the variable's product. */
+  cellWord: string;
   validPeriod?: Period;
   /** Months in the valid record. */
   recordMonths?: number;
@@ -35,6 +38,8 @@ const landmassById = new Map(
 );
 
 export function regionEntries(variableId: string): RegionEntry[] {
+  const product = getProduct(getVariable(variableId)?.productId);
+  const cells = product ? cellWord(product) : "grid cells";
   return catalogue.regions.map((region) => {
     const entry = readinessFor(region.id, variableId);
     const selectable = isSelectable(entry.readiness);
@@ -49,6 +54,7 @@ export function regionEntries(variableId: string): RegionEntry[] {
       selectable,
       reason: entry.reason,
       gridCellCount: entry.gridCellCount,
+      cellWord: cells,
       validPeriod: entry.validPeriod,
       recordMonths: entry.validPeriod ? monthsInclusive(entry.validPeriod.start, entry.validPeriod.end) : undefined,
       neighbors: region.neighbors.map((id) => ({

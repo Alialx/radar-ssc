@@ -3,6 +3,7 @@
  * no-AI reading, CLAUDE.md section 9). Every number comes from the analysis.
  */
 import { VERDICT_WORDING, type AnalysisResult } from "@/lib/analysis";
+import type { Readiness } from "@/lib/evidence/schema";
 import { formatPeriod } from "./period";
 
 /**
@@ -11,6 +12,11 @@ import { formatPeriod } from "./period";
  */
 export function unitDigits(units: string): number {
   return units === "AOD" ? 3 : 1;
+}
+
+/** "grid cells" for gridded products (e.g. IMERG 0.1°), "pixels" for km-scale retrievals (e.g. MAIAC 1 km). */
+export function cellWord(product: { spatialResolution: string }): string {
+  return /km/.test(product.spatialResolution) ? "pixels" : "grid cells";
 }
 
 export function formatSigned(value: number, digits = 1): string {
@@ -27,18 +33,47 @@ export function perDecade(perYear: number): number {
   return perYear * 10;
 }
 
-export function plainSummary(result: AnalysisResult, place: string, variable: string, units: string): string {
+export interface SummaryContext {
+  readiness?: Readiness;
+  /** Months in the period with a value but under 80% spatial coverage (MAIAC keeps them). */
+  lowCoverage?: number;
+  /** The product keeps low-coverage months, so "valid" would overstate them. */
+  keepsLowCoverage?: boolean;
+}
+
+/** AOD is a column measurement; the reading must never pass it off as air quality (CLAUDE.md section 9). */
+export const AOD_NOTE = "AOD measures aerosols in the whole air column, not the air people breathe at ground level.";
+
+/** Disclosures every reading of this result must carry: Limited readiness, low-coverage months, what AOD is. */
+function summaryNotes(place: string, units: string, context: SummaryContext): string[] {
+  const notes: string[] = [];
+  const low = context.lowCoverage ?? 0;
+  if (low > 0) {
+    notes.push(
+      `In ${low} of those months, retrievals covered less than 80% of ${place} (mostly because of cloud), so they may not represent the whole state.`,
+    );
+  }
+  if (context.readiness === "limited" && !context.keepsLowCoverage) {
+    notes.push(`${place} is Limited: it covers few satellite grid cells, so read this as a local estimate rather than a firm state-wide finding.`);
+  }
+  if (units === "AOD") notes.push(AOD_NOTE);
+  return notes;
+}
+
+export function plainSummary(result: AnalysisResult, place: string, variable: string, units: string, context: SummaryContext = {}): string {
   const when = formatPeriod(result.period);
-  const coverage = `${result.coverage.valid} of ${result.coverage.expected} months had valid data`;
+  const coverage = `${result.coverage.valid} of ${result.coverage.expected} months had ${context.keepsLowCoverage ? "a value" : "valid data"}`;
+  const notes = summaryNotes(place, units, context);
+  const tail = notes.length ? ` ${notes.join(" ")}` : "";
   if (result.verdict === "not_testable" || result.slopePerYear === undefined || result.pValue === undefined) {
-    return `${variable} in ${place}, ${when}: ${coverage}, which is not enough to test for a trend. ${result.reason ?? ""}`.trim();
+    return `${`${variable} in ${place}, ${when}: ${coverage}, which is not enough to test for a trend. ${result.reason ?? ""}`.trim()}${tail}`;
   }
   const d = unitDigits(units);
   const rate = `${formatSigned(perDecade(result.slopePerYear), d)} ${units} per decade`;
   const ci = result.slopeCI95 ? ` (95% CI ${formatSigned(perDecade(result.slopeCI95[0]), d)} to ${formatSigned(perDecade(result.slopeCI95[1]), d)})` : "";
   const size =
     result.changePercentOfMean !== undefined ? ` Over the period that is about ${formatSigned(result.changePercentOfMean, 0)}% of the average month.` : "";
-  return `${variable} in ${place}, ${when}: the estimated trend is ${rate}${ci}. ${VERDICT_WORDING[result.verdict].label} (${formatP(result.pValue)}). ${VERDICT_WORDING[result.verdict].summary}${size} ${coverage}.`;
+  return `${variable} in ${place}, ${when}: the estimated trend is ${rate}${ci}. ${VERDICT_WORDING[result.verdict].label} (${formatP(result.pValue)}). ${VERDICT_WORDING[result.verdict].summary}${size} ${coverage}.${tail}`;
 }
 
 /** Plain verdict wording for the analysis cards (never colour alone). */

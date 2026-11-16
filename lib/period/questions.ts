@@ -32,6 +32,14 @@ export interface QuestionInput {
   /** Months in the selected period without valid data. */
   missingMonths: string[];
   context: ContextMatch[];
+  /**
+   * The product keeps months whose retrievals covered under 80% of the state
+   * (MAIAC), so a missing month means no retrieval at all. Otherwise (IMERG) a
+   * month under 80% valid area is the one left out.
+   */
+  keepsLowCoverage?: boolean;
+  /** Months in the period with a value but under 80% spatial coverage. */
+  lowCoverageMonths?: number;
 }
 
 export function contextTarget(datasetId: string): QuestionTarget {
@@ -68,25 +76,35 @@ function contextQuestions({ dataset, overlap }: ContextMatch, { variableWord, re
   return questions;
 }
 
-function coverageQuestions({ coverage, missingMonths }: QuestionInput): AgentQuestion[] {
+function coverageQuestions({ coverage, missingMonths, keepsLowCoverage = false, lowCoverageMonths = 0 }: QuestionInput): AgentQuestion[] {
+  const lowNote =
+    lowCoverageMonths > 0
+      ? ` In ${lowCoverageMonths} of the months with a value, retrievals covered less than 80% of the state (mostly because of cloud); those months are kept but may not represent the whole state.`
+      : "";
   if (coverage.missing === 0) {
     return [
       {
         id: "coverage:missing",
         target: "coverage",
         question: "Are any months missing?",
-        answer: `No. All ${coverage.valid} months in this range have valid satellite data over at least 80% of the state's area.`,
+        answer: keepsLowCoverage
+          ? `No. All ${coverage.valid} months in this range have a value.${lowNote || " Each one had retrievals over at least 80% of the state."}`
+          : `No. All ${coverage.valid} months in this range have valid satellite data over at least 80% of the state's area.`,
       },
     ];
   }
   const shown = missingMonths.slice(0, 3).map(formatMonth).join(", ");
   const more = missingMonths.length > 3 ? ` and ${missingMonths.length - 3} more` : "";
+  const them = coverage.missing === 1 ? "it is" : "they are";
+  const why = keepsLowCoverage
+    ? `had no retrieval over the state at all, so ${them} left out, never filled in or set to zero.`
+    : `had valid satellite data over less than 80% of the state's area, so ${them} left out, never filled in.`;
   return [
     {
       id: "coverage:missing",
       target: "coverage",
       question: `Why ${coverage.missing === 1 ? "is 1 month" : `are ${coverage.missing} months`} missing?`,
-      answer: `${plural(coverage.missing, "month")} in this range (${shown}${more}) had valid satellite data over less than 80% of the state's area, so ${coverage.missing === 1 ? "it is" : "they are"} left out, never filled in. The test uses the other ${coverage.valid}.`,
+      answer: `${plural(coverage.missing, "month")} in this range (${shown}${more}) ${why} The test uses the other ${coverage.valid}.${lowNote}`,
     },
   ];
 }

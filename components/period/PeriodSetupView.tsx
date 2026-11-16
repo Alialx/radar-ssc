@@ -17,7 +17,7 @@ import { variableColor } from "@/components/variable/variableColors";
 import { MIN_VALID_MONTHS, type MonthlyValue } from "@/lib/analysis";
 import { contextFor } from "@/lib/context";
 import type { Period } from "@/lib/evidence/schema";
-import { coverageOf, formatPeriod, isTestable, isViewable, parsePeriod, periodPresets } from "@/lib/explore/period";
+import { coverageOf, formatPeriod, isTestable, isViewable, lowCoverageMonths, parsePeriod, periodPresets } from "@/lib/explore/period";
 import { analysisUrl, periodStepUrl, regionStepUrl, variableStepUrl } from "@/lib/explore/urls";
 import { buildQuestions, missingMonthsIn, rangeComment } from "@/lib/period/questions";
 import { AgentQuestionList, CursorChips, useAgentTour } from "./AgentQuestions";
@@ -31,12 +31,16 @@ export interface PeriodSetupViewProps {
   regionId: string;
   units: string;
   gridCellCount?: number;
+  /** "grid cells" or "pixels", from the product's resolution. */
+  cellWord: string;
+  /** The product keeps months with under 80% spatial coverage (flagged, not dropped). */
+  keepsLowCoverage: boolean;
   record: Period;
-  /** Month availability only (1 = valid, null = missing). */
+  /** Month availability only (1 = valid, null = missing) and spatial coverage; never values. */
   availability: MonthlyValue[];
 }
 
-export function PeriodSetupView({ heading, variable, regionId, units, gridCellCount, record, availability }: PeriodSetupViewProps) {
+export function PeriodSetupView({ heading, variable, regionId, units, gridCellCount, cellWord, keepsLowCoverage, record, availability }: PeriodSetupViewProps) {
   const searchParams = useSearchParams();
   const reduced = useReducedMotion() ?? false;
   const color = variableColor(variable.id);
@@ -46,11 +50,21 @@ export function PeriodSetupView({ heading, variable, regionId, units, gridCellCo
 
   const presets = useMemo(() => periodPresets(availability, record), [availability, record]);
   const coverage = coverageOf(availability, period);
+  const lowCoverage = lowCoverageMonths(availability, period);
   const testable = isTestable(coverage);
   const viewable = isViewable(coverage);
   const context = contextFor(variable.id, regionId, period);
   const word = variable.label.toLowerCase();
-  const questions = buildQuestions({ variableWord: word, record, period, coverage, missingMonths: missingMonthsIn(availability, period), context });
+  const questions = buildQuestions({
+    variableWord: word,
+    record,
+    period,
+    coverage,
+    missingMonths: missingMonthsIn(availability, period),
+    context,
+    keepsLowCoverage,
+    lowCoverageMonths: lowCoverage,
+  });
   const preset = presets.find((p) => p.period.start === period.start && p.period.end === period.end);
 
   const onChange = useCallback((next: Period, options?: { animate?: boolean }) => {
@@ -107,7 +121,14 @@ export function PeriodSetupView({ heading, variable, regionId, units, gridCellCo
         />
 
         <div className="mt-8 w-full">
-          <CoverageCheckLine ref={checkRef} coverage={coverage} gridCellCount={gridCellCount} />
+          <CoverageCheckLine
+            ref={checkRef}
+            coverage={coverage}
+            gridCellCount={gridCellCount}
+            cellWord={cellWord}
+            keepsLowCoverage={keepsLowCoverage}
+            lowCoverage={lowCoverage}
+          />
         </div>
 
         <div className="mt-12 w-full border-t border-line pt-8">

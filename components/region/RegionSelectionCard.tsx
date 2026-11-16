@@ -58,9 +58,9 @@ export function RegionSelectionCard({
                 </div>
               )}
               <div>
-                <dt className="sr-only">Grid cells</dt>
+                <dt className="sr-only">Size in {region.cellWord}</dt>
                 <dd>
-                  <span className="font-mono text-ink">{region.gridCellCount ?? "—"}</span> grid cells
+                  <span className="font-mono text-ink">{region.gridCellCount?.toLocaleString("en") ?? "—"}</span> {region.cellWord}
                 </dd>
               </div>
               <div>

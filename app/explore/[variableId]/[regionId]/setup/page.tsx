@@ -8,6 +8,7 @@ import { IllustrativeTag } from "@/components/ui/IllustrativeTag";
 import { variableColor } from "@/components/variable/variableColors";
 import { analysableParams, getProduct, getRegion, getVariable, isFixture, isSelectable, loadSeries, readinessFor } from "@/lib/catalogue";
 import { stateEmojiSrc } from "@/lib/catalogue/stateEmoji";
+import { cellWord } from "@/lib/explore/format";
 import { formatPeriod } from "@/lib/explore/period";
 
 export const metadata: Metadata = { title: "Choose a period" };
@@ -64,8 +65,10 @@ async function PeriodStep({ params }: Pick<PageProps<"/explore/[variableId]/[reg
       regionId={region.id}
       units={product.displayUnits}
       gridCellCount={entry.gridCellCount}
+      cellWord={cellWord(product)}
+      keepsLowCoverage={product.validMonthRule !== undefined}
       record={record}
-      availability={loadSeries(entry).map((p) => ({ date: p.date, value: p.value === null ? null : 1 }))}
+      availability={loadSeries(entry).map((p) => ({ date: p.date, value: p.value === null ? null : 1, validFraction: p.validFraction }))}
     />
   );
 }

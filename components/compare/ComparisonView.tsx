@@ -78,7 +78,7 @@ export function ComparisonView(props: ComparisonViewProps) {
   const sideInfo = (side: CompareSideProps): SideInfo => ({
     name: side.name,
     readiness: side.entry.readiness,
-    limitedReason: product.validMonthRule ? side.entry.reason : undefined,
+    limitedReason: side.entry.reason,
     gridCellCount: side.entry.gridCellCount,
     lowCoverage: lowCoverageMonths(side.series, period),
   });

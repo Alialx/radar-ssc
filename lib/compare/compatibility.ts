@@ -5,6 +5,9 @@
  * two regions. Pure: the caller passes catalogue entries in.
  */
 import type { CatalogueProduct, ComparisonCompatibility, Period, RegionVariableReadiness } from "@/lib/evidence/schema";
+import { cellWord } from "@/lib/explore/format";
+
+export { cellWord };
 
 export interface CompareSide {
   id: string;
@@ -19,10 +22,6 @@ export function overlapOf(a: Period, b: Period): Period | null {
   return start <= end ? { start, end } : null;
 }
 
-/** "grid cells" for gridded products (e.g. IMERG 0.1°), "pixels" for km-scale retrievals (e.g. MAIAC 1 km). */
-export function cellWord(product: Pick<CatalogueProduct, "spatialResolution">): string {
-  return /km/.test(product.spatialResolution) ? "pixels" : "grid cells";
-}
 
 export function checkCompatibility(
   variableId: string,
